@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>미소증권 — 하우스 리그 거래소</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#F4F5F7;--panel:#FFF;--ink:#1A2333;--soft:#69707D;--line:#E5E7EB;
+--up:#E5352F;--down:#2E6FA3;--gold:#B9862F;--dim:#F7F8FA;
+--sans:'Pretendard Variable',Pretendard,-apple-system,sans-serif;--mono:'IBM Plex Mono',monospace;--serif:'Noto Serif KR',serif}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#D9DCE1;font-family:var(--sans);color:var(--ink);font-size:14px;line-height:1.5}
+#app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative}
+.scr{display:none;padding:26px 18px 40px}.scr.on{display:block}
+.bigtitle{font-family:var(--serif);font-weight:900;font-size:28px;margin-bottom:4px}
+.bigsub{color:var(--soft);font-size:13px;margin-bottom:20px;word-break:keep-all}
+.choicebtn{display:block;width:100%;padding:20px 16px;border:1.5px solid var(--line);background:var(--panel);border-radius:16px;margin-bottom:10px;text-align:left;font-family:var(--sans);box-shadow:0 1px 3px rgba(26,35,51,.05)}
+.choicebtn .t{font-size:17px;font-weight:800}
+.choicebtn .d{font-size:12px;color:var(--soft);margin-top:2px;word-break:keep-all}
+.choicebtn:active{background:var(--dim)}
+.notebox{background:#FBF4E4;border-radius:12px;padding:11px 13px;font-size:11.5px;color:#7A5B1D;word-break:keep-all;margin-top:14px}
+.backlink{background:none;border:none;color:var(--soft);font-size:12.5px;font-family:var(--sans);padding:0;margin-bottom:16px}
+.housecard{display:flex;align-items:center;gap:12px;width:100%;padding:15px 14px;border:1.5px solid var(--line);background:var(--panel);border-radius:14px;margin-bottom:9px;text-align:left;font-family:var(--sans)}
+.housecard .ic{font-size:26px}
+.housecard .hn{font-size:15px;font-weight:800}
+.housecard .hs{font-size:11px;color:var(--soft)}
+.housecard .cnt{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--gold);white-space:nowrap}
+.field label{font-size:12px;font-weight:700;display:block;margin:12px 0 5px}
+.field input{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-family:var(--sans)}
+.gobtn{width:100%;margin-top:18px;padding:15px;border:none;border-radius:12px;font-size:15px;font-weight:800;color:#fff;background:var(--ink);font-family:var(--sans)}
+.gobtn:disabled{background:#C6CAD2}
+.rolegrid{display:grid;gap:8px}
+.rolegrid button{display:flex;align-items:center;gap:10px;padding:13px 12px;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;text-align:left;font-family:var(--sans)}
+.rolegrid button .ri{font-size:20px}
+.rolegrid button .rn{font-size:14px;font-weight:800}
+.rolegrid button .rd{font-size:11px;color:var(--soft);word-break:keep-all}
+.rolegrid button .taken{margin-left:auto;font-size:11px;color:var(--up);font-weight:700;white-space:nowrap}
+.rolegrid button:disabled{opacity:.45}
+.apphead{background:var(--panel);padding:11px 14px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.apphead .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{font-family:var(--serif);font-weight:900;font-size:15px;line-height:1.25}
+.brand small{font-family:var(--mono);font-size:8.5px;color:var(--soft);letter-spacing:.12em;display:block;font-weight:400}
+.roundchip{font-family:var(--mono);font-size:11px;font-weight:600;background:var(--ink);color:#fff;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.mebar{display:flex;align-items:center;gap:6px;margin-top:8px}
+.mechip{font-size:11.5px;font-weight:700;background:var(--dim);border:1px solid var(--line);border-radius:20px;padding:4px 11px}
+.outbtn{margin-left:auto;background:none;border:1px solid var(--line);border-radius:20px;font-size:10.5px;color:var(--soft);padding:4px 10px;font-family:var(--sans)}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:var(--panel);border-top:1px solid var(--line);display:flex;z-index:30}
+.tabbar button{flex:1;padding:8px 0 9px;background:none;border:none;font-family:var(--sans);font-size:9.5px;color:var(--soft);font-weight:600}
+.tabbar button .ic{display:block;font-size:17px;margin-bottom:1px}
+.tabbar button.on{color:var(--up)}
+.tabbar button.locked{opacity:.4}
+#main{padding-bottom:76px}
+.view{display:none;padding:13px 13px 20px}.view.on{display:block}
+.card{background:var(--panel);border-radius:14px;padding:14px;margin-bottom:11px;box-shadow:0 1px 3px rgba(26,35,51,.06)}
+h2{font-size:14.5px;font-weight:800;margin-bottom:10px}
+.pos{color:var(--up)}.neg{color:var(--down)}
+.assetbox .lab{font-size:12px;color:var(--soft)}
+.assetbox .total{font-family:var(--mono);font-weight:600;font-size:27px;margin:2px 0}
+.assetbox .total small{font-size:13px;color:var(--soft);font-weight:400}
+.pnlbox{border-radius:12px;padding:12px 14px;margin:10px 0 4px;text-align:center}
+.pnlbox.pos{background:#FDEDEC}.pnlbox.neg{background:#EBF2F8}.pnlbox.flat{background:var(--dim)}
+.pnlbox .pl1{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--soft)}
+.pnlbox .pl2{font-family:var(--mono);font-weight:600;font-size:30px;line-height:1.2;letter-spacing:-.01em}
+.pnlbox .pl3{font-family:var(--mono);font-weight:600;font-size:15px}
+.pnlbox.pos .pl2,.pnlbox.pos .pl3{color:var(--up)}
+.pnlbox.neg .pl2,.pnlbox.neg .pl3{color:var(--down)}
+.chartread{font-family:var(--mono);font-size:11.5px;font-weight:600;text-align:center;background:var(--dim);border-radius:8px;padding:7px 8px;margin-top:8px;color:var(--ink)}
+.hdetsel{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px}
+.hdetsel button{padding:12px 8px;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;font-size:13px;font-weight:800;font-family:var(--sans)}
+.hdetsel button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.hdetsel button small{display:block;font-size:9.5px;font-weight:400;font-family:var(--mono);margin-top:2px;opacity:.75}
+.dtbl{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:4px}
+.dtbl th,.dtbl td{border:1px solid var(--line);padding:5px 6px;text-align:right;white-space:nowrap;font-family:var(--mono)}
+.dtbl th{background:var(--dim);font-family:var(--sans);font-size:10px}
+.dtbl td.l{text-align:left;font-family:var(--sans);font-weight:700}
+.assetbox .sub{display:flex;gap:12px;font-size:12px;margin-top:6px;flex-wrap:wrap}
+.assetbox .sub b{font-family:var(--mono)}
+.hrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hrow:last-child{border-bottom:none}
+.hrow .nm{font-weight:800;font-size:13.5px}
+.hrow .nm small{display:block;font-size:10px;color:var(--soft);font-weight:400;font-family:var(--mono)}
+.hrow .val{text-align:right;font-family:var(--mono)}
+.hrow .val .v1{font-weight:600;font-size:13.5px}
+.hrow .val .v2{font-size:11px}
+.empty{text-align:center;color:var(--soft);font-size:12px;padding:16px 0}
+.loglist{font-size:12px}
+.logitem{padding:8px 0;border-bottom:1px dashed var(--line)}
+.logitem .lh{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--soft)}
+.logitem .lb{margin-top:2px;word-break:keep-all}
+.logitem .lb b.buy{color:var(--up)}.logitem .lb b.sell{color:var(--down)}
+.princp{font-size:12px;padding:5px 0 5px 10px;border-left:3px solid var(--gold);margin-bottom:6px;word-break:keep-all;color:#4A4433}
+.stockgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stockgrid button{padding:9px 8px;border:1px solid var(--line);background:var(--panel);border-radius:10px;font-family:var(--sans);font-size:12.5px;font-weight:700;text-align:left}
+.stockgrid button small{display:block;font-family:var(--mono);font-size:10px;font-weight:400;color:var(--soft)}
+.stockgrid button.sel{border:2px solid var(--ink)}
+.stockgrid button.dead{opacity:.4}
+.pricehead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;gap:8px}
+.pricehead .p{font-family:var(--mono);font-weight:600;font-size:22px;white-space:nowrap}
+.pricehead .nm{font-weight:800}
+.myline{background:var(--dim);border-radius:10px;padding:9px 12px;font-size:12px;margin-bottom:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.myline b{font-family:var(--mono)}
+.qtyrow{display:flex;gap:7px;align-items:center;margin-bottom:10px}
+.qtyrow input{flex:1;min-width:60px;padding:11px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;font-family:var(--mono);text-align:right}
+.qtyrow .qb{padding:11px 12px;border:1px solid var(--line);background:var(--dim);border-radius:10px;font-weight:800;font-size:13px;font-family:var(--sans)}
+.est{font-size:12.5px;color:var(--soft);margin-bottom:12px;text-align:right}
+.est b{font-family:var(--mono);color:var(--ink)}
+.bigbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bigbtns button{padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:800;color:#fff;font-family:var(--sans)}
+.bb-buy{background:var(--up)}.bb-sell{background:var(--down)}
+.bigbtns button:disabled{background:#C6CAD2}
+.ticketline{font-size:11.5px;color:var(--soft);text-align:center;margin-top:9px}
+.ticketline b{color:var(--up)}
+.chartsvgbox{background:var(--panel);border-radius:12px;padding:8px 4px 2px;border:1px solid var(--line)}
+svg{width:100%;height:auto;display:block}
+.chartmeta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--soft);padding:6px 8px 2px}
+.fintbl{width:100%;border-collapse:collapse;font-size:11px}
+.fintbl th,.fintbl td{border:1px solid var(--line);padding:4px 5px;text-align:right;white-space:nowrap;font-family:var(--mono)}
+.fintbl th{background:var(--dim);font-family:var(--sans);font-size:10px}
+.fintbl td.rn{text-align:left;font-family:var(--sans);font-weight:700;font-size:10.5px}
+.fintbl td.negv{color:var(--down);font-weight:600}
+.tblscroll{overflow-x:auto}
+.introp{font-size:12.5px;word-break:keep-all;color:var(--soft);margin-bottom:10px}
+.divbadge{display:inline-block;background:#FBF4E4;color:var(--gold);font-size:11px;font-weight:700;border-radius:8px;padding:3px 9px;margin-bottom:10px}
+.yearblock{margin-bottom:12px}
+.yearblock .yh{font-family:var(--mono);font-size:11px;font-weight:600;background:var(--dim);border-radius:8px;padding:6px 10px;margin-bottom:6px}
+.newsline{display:flex;gap:8px;padding:6px 4px;border-bottom:1px dashed var(--line);font-size:12.5px;word-break:keep-all}
+.newsline .tag{font-size:10px;font-weight:700;color:var(--soft);min-width:54px;flex-shrink:0;padding-top:2px}
+.newsline.macro{background:#FBF4E4;border-radius:8px;border-bottom:none}
+.newsline.macro .tag{color:var(--gold)}
+.yearchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.yearchips button{padding:6px 12px;border:1px solid var(--line);background:var(--panel);border-radius:20px;font-size:12px;font-weight:700;font-family:var(--mono)}
+.yearchips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.infoitem{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.infoitem .ih{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.infoitem .it{font-weight:800;font-size:13px;word-break:keep-all}
+.infoitem .cost{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--gold);white-space:nowrap}
+.infoitem .body{font-size:12.5px;word-break:keep-all;margin-top:8px;background:var(--dim);border-radius:8px;padding:9px 11px;line-height:1.6}
+.infoitem .buyrow{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.infoitem .buyrow button{padding:9px;border:none;border-radius:9px;background:var(--ink);color:#fff;font-weight:700;font-size:12px;font-family:var(--sans)}
+.infoitem .buyrow button:disabled{background:#C6CAD2}
+.shopnote{font-size:11.5px;color:var(--soft);word-break:keep-all;margin-bottom:10px}
+.setrow{display:flex;gap:8px;margin-bottom:8px}
+.setrow input,.setrow textarea{flex:1;min-width:0;padding:10px;border:1.5px solid var(--line);border-radius:10px;font-size:13px;font-family:var(--sans)}
+.setrow button,.setbtn{padding:10px 14px;border:none;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;font-size:12.5px;font-family:var(--sans);white-space:nowrap}
+.setbtn.full{width:100%;margin-bottom:8px}
+.setnote{font-size:11px;color:var(--soft);margin-bottom:10px;word-break:keep-all}
+.codebox{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:.04em;background:var(--ink);color:#fff;border-radius:12px;padding:14px;text-align:center;word-break:break-all;line-height:1.7;margin-bottom:8px}
+.commitbtn{width:100%;padding:15px;border:none;border-radius:12px;background:var(--gold);color:#fff;font-size:15px;font-weight:800;font-family:var(--sans)}
+.commitbtn:disabled{background:#C6CAD2}
+.donechip{display:inline-block;background:#E8F1E9;color:#2F6B3C;font-size:11.5px;font-weight:700;border-radius:8px;padding:4px 10px;margin-bottom:8px}
+.ttabs{display:flex;gap:6px;margin-bottom:14px}
+.ttabs button{flex:1;padding:9px 4px;border:1px solid var(--line);background:var(--panel);border-radius:10px;font-size:12px;font-weight:700;font-family:var(--sans)}
+.ttabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tview{display:none}.tview.on{display:block}
+.coderow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.coderow .yl{font-weight:800;font-size:13px;min-width:56px}
+.coderow .cd{font-family:var(--mono);font-weight:600;font-size:15px;letter-spacing:.1em}
+.coderow .cd.hid{color:transparent;text-shadow:0 0 8px rgba(26,35,51,.5)}
+.coderow button{margin-left:auto;padding:6px 12px;border:1px solid var(--line);background:var(--dim);border-radius:8px;font-size:11px;font-weight:700;font-family:var(--sans)}
+.rankrow{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.rankrow .rh{display:flex;align-items:baseline;gap:8px}
+.rankrow .rk{font-family:var(--serif);font-weight:900;font-size:17px;min-width:24px}
+.rankrow .hn{font-weight:800;font-size:14px}
+.rankrow .yy{font-family:var(--mono);font-size:10px;color:var(--soft)}
+.rankrow .tot{margin-left:auto;font-family:var(--mono);font-weight:600;font-size:14px;white-space:nowrap}
+.rankrow .sub{font-size:11.5px;color:var(--soft);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.rankrow .sub b{font-family:var(--mono)}
+.rankdetail{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px;font-size:12px}
+.rankdetail .dh{font-size:10.5px;font-weight:700;color:var(--gold);margin:6px 0 3px}
+.rankdetail .dr{display:flex;justify-content:space-between;padding:3px 0;font-family:var(--mono);font-size:11.5px}
+.rankdetail .tr1{padding:3px 0;word-break:keep-all}
+.modal{display:none;position:fixed;inset:0;background:rgba(20,26,38,.55);z-index:50;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--panel);border-radius:18px 18px 0 0;width:100%;max-width:440px;padding:18px 16px 26px;max-height:86vh;overflow-y:auto}
+.sheet h3{font-size:16px;font-weight:800;margin-bottom:4px}
+.sheet .sub{font-size:12px;color:var(--soft);margin-bottom:12px;word-break:keep-all}
+.sheet select,.sheet textarea,.sheet input{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:10px;font-size:13.5px;margin-bottom:9px;font-family:var(--sans)}
+.sheet textarea{min-height:70px;resize:none}
+.sheet .go{width:100%;padding:14px;border:none;border-radius:12px;font-size:15px;font-weight:800;color:#fff;background:var(--ink);font-family:var(--sans)}
+.sheet .cancel{width:100%;padding:10px;border:none;background:none;color:var(--soft);font-size:12.5px;margin-top:6px;font-family:var(--sans)}
+.ceremony{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;text-align:center;
+background:radial-gradient(ellipse at 50% 18%, #3A3426 0%, #14110A 45%, #060504 100%);color:#E9D48A;overflow:hidden;cursor:pointer}
+.ceremony.on{display:flex}
+.cer-in{position:relative;z-index:2;padding:30px 26px;max-width:420px;animation:cerpop .5s ease}
+@keyframes cerpop{from{opacity:0;transform:scale(.92) translateY(12px)}to{opacity:1;transform:none}}
+.cer-top{font-family:var(--mono);font-size:10px;letter-spacing:.34em;color:#B99C55;margin-bottom:14px}
+.cer-trophy{font-size:56px;line-height:1;margin-bottom:10px;filter:drop-shadow(0 4px 14px rgba(233,212,138,.35))}
+.cer-house{font-family:var(--serif);font-weight:900;font-size:24px;color:#F4E4AE;margin-bottom:2px}
+.cer-rank{font-family:var(--serif);font-weight:900;font-size:52px;line-height:1.15;background:linear-gradient(180deg,#FFF3C4,#D8B45A 70%,#A9822C);-webkit-background-clip:text;background-clip:text;color:transparent;margin:4px 0 8px}
+.cer-stars{color:#D8B45A;letter-spacing:.4em;font-size:13px;margin-bottom:12px}
+.cer-stat{font-family:var(--mono);font-size:15px;color:#F4E4AE;line-height:1.8}
+.cer-stat b{font-size:21px}
+.cer-msg{font-family:var(--serif);font-weight:900;font-size:19px;color:#FFF3C4;margin-top:14px}
+.cer-tap{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:11px;color:#8A7845;font-family:var(--mono);letter-spacing:.2em;animation:blink 1.6s infinite;z-index:2}
+@keyframes blink{0%,100%{opacity:.35}50%{opacity:1}}
+.cer-laurel{font-size:22px;opacity:.8}
+.cf{position:absolute;top:-14px;font-size:13px;animation:cfall linear infinite;z-index:1}
+@keyframes cfall{to{transform:translateY(110vh) rotate(720deg)}}
+.fcomp{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-bottom:9px;position:relative}
+.fcomp.mine{border:2.5px solid var(--gold);background:#FDFAF2}
+.fcomp .mytag{position:absolute;top:-9px;right:12px;background:var(--gold);color:#fff;font-size:9.5px;font-weight:800;border-radius:9px;padding:2px 9px}
+.fcomp .fh{display:flex;align-items:baseline;gap:8px}
+.fcomp .fh .rk{font-family:var(--serif);font-weight:900;font-size:18px}
+.fcomp .fh .nm{font-weight:800;font-size:14.5px}
+.fcomp .fh .tt{margin-left:auto;font-family:var(--mono);font-weight:600;font-size:13.5px;white-space:nowrap}
+.fcomp .fs{font-size:11.5px;color:var(--soft);margin:2px 0 7px;display:flex;gap:12px;flex-wrap:wrap}
+.fcomp .fs b{font-family:var(--mono)}
+.sealbox{background:#1A2333;color:#fff;border-radius:12px;padding:16px 14px;text-align:center;margin:10px 0 4px}
+.sealbox .s1{font-size:26px;margin-bottom:4px}
+.sealbox .s2{font-size:12.5px;opacity:.85;word-break:keep-all}
+/* ══ 내 단말(열람 전용) ══ */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pgrid button{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 8px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
+.pgrid button.sel{border-color:var(--accent);background:var(--accent);color:#fff}
+.pbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;background:var(--ink);color:#fff;padding:9px 12px;font-size:12px;font-weight:700}
+.pbar .pb-house{background:rgba(255,255,255,.18);border-radius:10px;padding:2px 9px}
+.pbar .pb-role{opacity:.85}
+.pbar .pb-year{margin-left:auto;font-family:var(--mono);background:var(--accent);border-radius:10px;padding:2px 9px}
+.pbar .pb-set{background:none;border:none;color:#fff;font-size:15px;cursor:pointer;padding:0 2px}
+.ptabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:20;max-width:520px;margin:0 auto}
+.ptabs button{flex:1;background:none;border:none;padding:11px 4px 13px;font-size:11.5px;font-weight:700;color:var(--sub);cursor:pointer;font-family:inherit}
+.ptabs button.on{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+#p-body{padding:12px 12px 76px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:9px;cursor:pointer}
+.pcard .pn{font-size:15px;font-weight:800}
+.pcard .ps{font-size:11.5px;color:var(--sub);margin-top:2px}
+.pcard .pm{display:flex;gap:12px;margin-top:8px;font-family:var(--mono);font-size:12px}
+.pcard .pm b{font-weight:600}
+.plock{opacity:.55}
+.pmini{width:100%;height:44px;margin-top:8px}
+.pyearsel{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.pyearsel button{background:var(--card);border:1.5px solid var(--line);border-radius:9px;padding:5px 11px;font-size:12px;font-family:var(--mono);font-weight:600;color:var(--ink);cursor:pointer}
+.pyearsel button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pyearsel button.lk{opacity:.4}
+.pfin{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.pfin th{background:var(--bg2);color:var(--sub);padding:7px 6px;font-size:11px;text-align:right}
+.pfin th:first-child{text-align:left}
+.pfin td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono)}
+.pfin td:first-child{text-align:left;font-family:inherit;font-weight:700}
+.pnews{background:var(--bg2);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px;line-height:1.6}
+.pcommit{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;margin-bottom:10px}
+.pcommit label{display:block;font-size:12px;font-weight:800;color:var(--sub);margin:10px 0 5px}
+.pcommit textarea{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:9px;font-family:inherit;font-size:13.5px;resize:vertical;min-height:62px;background:var(--bg)}
+.pcommit select,.pcommit input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:9px;padding:9px;font-family:inherit;font-size:13.5px;background:var(--bg)}
+.pbadges{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.pbadges button{border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;background:var(--bg);cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;color:var(--sub)}
+.pbadges button.on{border-color:var(--up);background:#EAF4EE;color:var(--up)}
+.pbadges .bi{display:block;font-size:16px;margin-bottom:2px}
+.mmsg{font-size:12px;color:var(--dn);min-height:16px;margin-top:6px;text-align:center}
+.pcardview{background:linear-gradient(160deg,#1F2A37,#111820);color:#fff;border-radius:16px;padding:18px;margin-bottom:10px}
+.pcardview h3{font-size:15px;margin-bottom:3px}
+.pcardview .cv-sub{font-size:11px;opacity:.7;font-family:var(--mono);margin-bottom:12px}
+.cv-item{background:rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;margin-bottom:7px}
+.cv-item .cv-y{font-family:var(--mono);font-size:11px;color:#8FD9AE}
+.cv-item .cv-d{font-size:13px;font-weight:700;margin:3px 0}
+.cv-item .cv-r{font-size:12.5px;opacity:.85;line-height:1.5;word-break:keep-all}
+.cv-item .cv-b{margin-top:5px;font-size:14px;letter-spacing:3px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:24px;font-size:12.5px;z-index:60;display:none;max-width:86%;text-align:center;word-break:keep-all}
+.savedchip{position:fixed;bottom:16px;right:16px;background:#2E7D57;color:#fff;padding:6px 13px;border-radius:20px;font-size:11.5px;font-weight:700;z-index:55;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.savedchip.on{opacity:1;transform:translateY(0)}
+.award{border-radius:16px;padding:20px 16px 18px;text-align:center;color:#fff;position:relative;overflow:hidden;margin-bottom:4px}
+.award.g1{background:linear-gradient(160deg,#1a1a1a 0%,#2a2418 55%,#0d0d0d 100%)}
+.award.g2{background:linear-gradient(160deg,#20242a 0%,#2f3640 100%)}
+.award.g3{background:linear-gradient(160deg,#2a211a 0%,#3a2c20 100%)}
+.award.g4{background:linear-gradient(160deg,#232833 0%,#2c333f 100%)}
+.award .wreath{font-size:15px;letter-spacing:.3em;color:#D4AF37;opacity:.9}
+.award .rank{font-family:var(--serif);font-weight:900;font-size:30px;line-height:1.1;margin:5px 0 2px;color:#F0D585}
+.award.g2 .rank,.award.g4 .rank{color:#D8DEE6}
+.award .congrats{font-family:var(--serif);font-weight:900;font-size:19px;margin:2px 0 8px}
+.award .hname{font-size:15px;font-weight:800;letter-spacing:.02em}
+.award .hsub{font-size:11px;opacity:.75;margin-bottom:10px}
+.award .stat{display:flex;justify-content:center;gap:18px;margin-top:8px}
+.award .stat .s .v{font-family:var(--mono);font-weight:600;font-size:19px}
+.award .stat .s .l{font-size:9.5px;opacity:.7;letter-spacing:.06em}
+.award .stat .s .v.up{color:#FF6B63}.award .stat .s .v.dn{color:#7FB2E0}
+.award .stars{color:#D4AF37;letter-spacing:.24em;font-size:13px;margin-top:9px}
+.award .ismine{position:absolute;top:9px;right:11px;font-size:9.5px;font-weight:700;background:rgba(255,255,255,.16);border-radius:20px;padding:3px 9px}
+.cmpscroll{overflow-x:auto;margin-top:2px}
+.cmptbl{border-collapse:collapse;width:100%;min-width:440px;font-size:11px}
+.cmptbl th,.cmptbl td{border:1px solid var(--line);padding:5px 6px;text-align:right;white-space:nowrap;font-family:var(--mono)}
+.cmptbl th{background:var(--dim);font-family:var(--sans);font-size:10px;text-align:center}
+.cmptbl td.l{text-align:left;font-family:var(--sans)}
+.cmptbl tr.mine td{background:#FBF4E4}
+.cmptbl .hh{font-weight:800;font-family:var(--sans);text-align:center;font-size:10.5px}
+.cmptbl .up{color:var(--up)}.cmptbl .dn{color:var(--down)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══ 학급(리그) 선택 ═══ -->
+<div class="scr on" id="league">
+  <div class="bigtitle">미소증권</div>
+  <p class="bigsub">하우스 리그 공식 거래소 · MISO EXCHANGE</p>
+  <div class="field"><label>학급 코드</label><input id="lg-input" placeholder="예: 6-2사자반 (선생님이 알려줘요)" maxlength="20"></div>
+  <button class="gobtn" onclick="submitLeague()">입장하기</button>
+  <div class="notebox">🏫 학급 코드는 <b>우리 반만의 리그 공간</b>을 만듭니다. 태블릿을 다른 반과 같이 쓰더라도 학급 코드가 다르면 서로의 계좌를 볼 수 없어요. 연도 진행 코드도 학급마다 다르게 만들어집니다.</div>
+</div>
+
+<!-- ═══ 랜딩 ═══ -->
+<div class="scr" id="landing">
+  <div class="bigtitle">미소증권</div>
+  <p class="bigsub" id="landing-sub">하우스 리그 공식 거래소 · MISO EXCHANGE</p>
+  <button class="choicebtn" onclick="goScr('s-house')"><div class="t">🏠 우리 하우스 단말</div><div class="d">하우스당 1대 · 거래와 계좌를 관리합니다</div></button>
+  <button class="choicebtn" onclick="startPersonal()"><div class="t">🔎 내 단말 (자료 보기)</div><div class="d">1인 1대 · 회사 자료를 보고 내 생각을 기록합니다</div></button>
+  <button class="choicebtn" onclick="goScr('t-login')"><div class="t">🧑‍🏫 선생님으로 접속</div><div class="d">연도 진행 코드 · 전체 하우스 현황 대시보드</div></button>
+  <div class="notebox">📌 <b>거래는 하우스 단말 1대에서만</b> 이뤄집니다. 나머지 하우스원은 <b>내 단말</b>로 자료를 보고 근거를 적어요. (계좌는 하우스 단말에 저장되니 매 시간 같은 태블릿을 쓰세요!)</div>
+  <button class="backlink" style="margin-top:14px" onclick="goScr('league')">🏫 학급 변경</button>
+</div>
+
+<!-- ═══ 내 단말: 최초 설정 ═══ -->
+<div class="scr" id="p-setup">
+  <button class="backlink" onclick="goScr('landing')">← 처음으로</button>
+  <div class="bigtitle" style="font-size:22px">내 단말 설정</div>
+  <p class="bigsub">한 번만 설정하면 다음부터는 바로 열려요</p>
+  <div class="setbox">
+    <div class="setlabel">우리 하우스</div>
+    <div id="p-houses" class="pgrid"></div>
+    <div class="setlabel" style="margin-top:14px">내 역할</div>
+    <div id="p-roles" class="pgrid"></div>
+    <button class="bigbtn" style="margin-top:16px" onclick="savePersonal()">시작하기</button>
+  </div>
+</div>
+
+<!-- ═══ 내 단말: 열람 ═══ -->
+<div class="scr" id="p-main">
+  <div class="pbar">
+    <span class="pb-house" id="pb-house">—</span>
+    <span class="pb-role" id="pb-role">—</span>
+    <span class="pb-year" id="pb-year">제1년</span>
+    <button class="pb-set" onclick="openModal('m-punlock')">🔓</button>
+  </div>
+  <div id="p-body"></div>
+  <div class="ptabs">
+    <button id="ptab-list" onclick="pTab('list')" class="on">🏢 회사</button>
+    <button id="ptab-commit" onclick="pTab('commit')">✍️ 내 생각</button>
+    <button id="ptab-card" onclick="pTab('card')">🏅 근거카드</button>
+  </div>
+</div>
+
+<!-- ═══ 내 단말: 회사 상세 ═══ -->
+<div class="scr" id="p-detail">
+  <button class="backlink" onclick="goScr('p-main')">← 목록으로</button>
+  <div id="p-detail-body"></div>
+</div>
+
+<!-- ═══ 학생: 하우스 선택 ═══ -->
+<div class="scr" id="s-house">
+  <button class="backlink" onclick="goScr('landing')">← 처음으로</button>
+  <div class="bigtitle" style="font-size:22px">어느 하우스인가요?</div>
+  <p class="bigsub">합격 통지서를 받은 하우스를 선택하세요.</p>
+  <div id="houselist"></div>
+</div>
+
+<!-- ═══ 학생: 이름 ═══ -->
+<div class="scr" id="s-name">
+  <button class="backlink" onclick="goScr('s-house')">← 하우스 선택으로</button>
+  <div class="bigtitle" style="font-size:22px" id="sn-title">하우스</div>
+  <p class="bigsub" id="sn-sub">이름(또는 코드네임)을 입력하세요. 처음이라면 새로 등록됩니다.</p>
+  <div class="field"><label>내 이름 / 코드네임</label><input id="sn-name" placeholder="예: 독수리" maxlength="12"></div>
+  <button class="gobtn" onclick="submitName()">계속하기</button>
+</div>
+
+<!-- ═══ 학생: 역할 선택 ═══ -->
+<div class="scr" id="s-role">
+  <button class="backlink" onclick="goScr('s-name')">← 이름 입력으로</button>
+  <div class="bigtitle" style="font-size:22px">역할을 선택하세요</div>
+  <p class="bigsub" id="sr-sub">한 번 정한 역할은 바꿀 수 없습니다. 내 역할의 화면만 열 수 있어요 — 다른 정보는 팀원에게 물어봐야 합니다.</p>
+  <div class="rolegrid" id="rolelist"></div>
+</div>
+
+<!-- ═══ 교사: 로그인 ═══ -->
+<div class="scr" id="t-login">
+  <button class="backlink" onclick="goScr('landing')">← 처음으로</button>
+  <div class="bigtitle" style="font-size:22px">선생님 로그인</div>
+  <p class="bigsub">교사 코드를 입력하세요.</p>
+  <div class="field"><label>교사 코드</label><input id="tl-pin" type="password" inputmode="numeric" placeholder="****"></div>
+  <button class="gobtn" onclick="teacherLogin()">로그인</button>
+</div>
+
+<!-- ═══ 교사: 메인 ═══ -->
+<div class="scr" id="t-main">
+  <div class="row1" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div class="bigtitle" style="font-size:20px;margin:0">🧑‍🏫 선생님 콘솔</div>
+    <button class="outbtn" onclick="logout()">로그아웃</button>
+  </div>
+  <div class="ttabs">
+    <button class="on" onclick="tTab(0,this)">⏭ 진행</button>
+    <button onclick="tTab(1,this)">🏆 순위</button>
+    <button onclick="tTab(2,this)">🏠 하우스</button>
+    <button onclick="tTab(3,this)">📖 안내</button>
+  </div>
+  <div class="tview on" id="tv0">
+    <div class="card" id="finalgen"></div>
+    <div class="card">
+      <h2>연도 진행 코드</h2>
+      <p class="setnote">모든 하우스가 ①올해 운용을 마감하고 ②결산코드를 제출하면, 그때 다음 연도의 코드를 칠판에 공개하세요. 하우스는 이 코드를 입력해야만 다음 해로 넘어갈 수 있습니다. 이 코드는 <b>학급 코드에서 자동 생성</b>되므로 옆 반과 다릅니다 — 옆 반 정보로는 미래를 열 수 없어요.</p>
+      <div id="yearcodes"></div>
+    </div>
+    <div class="card">
+      <h2>📅 새해 개장 발표 (미러링용)</h2>
+      <p class="setnote">🏠하우스 탭에 하우스코드가 등록된 하우스들의 <b>다음 해 개장 결과</b>를 미리 계산합니다. 이 화면을 띄운 채 연도 코드를 공개하세요 — 학생들은 코드를 입력하기 전에 자기 하우스의 운명을 먼저 보게 됩니다.</p>
+      <div id="openpreview"></div>
+    </div>
+  </div>
+  <div class="tview" id="tv1">
+    <div class="card">
+      <h2>결산코드 입력 (하우스당 8자)</h2>
+      <p class="setnote">각 하우스가 마감하면 홈에 뜨는 <b>8자 결산코드</b>를 불러달라고 해서 입력하세요. 같은 하우스는 최신 코드로 갱신됩니다.</p>
+      <div class="setrow"><input id="db-code" placeholder="예: H0A2-F9K7" autocapitalize="characters"><button onclick="addCode()">추가</button></div>
+      <button class="setbtn full" style="background:#8A8F99" onclick="clearCodes()">순위표 비우기</button>
+    </div>
+    <div id="ranking"></div>
+  </div>
+  <div class="tview" id="tv2">
+    <div class="card">
+      <h2>하우스 상세 (보유·수익률·거래 근거)</h2>
+      <p class="setnote">각 하우스 태블릿 홈의 <b>'📤 하우스코드 복사'</b> 버튼으로 코드를 복사해 학급 게시판(패들렛·클래스룸·쿨메신저 등)에 붙이게 한 뒤, 그 코드를 아래에 붙여넣으세요. 보유종목·평단가·종목별 수익률·거래이력과 <b>근거 문장 전체</b>가 표시됩니다.</p>
+      <div class="setrow"><input id="hd-code" placeholder="하우스코드 붙여넣기"><button onclick="importHouse()">등록</button></div>
+    </div>
+    <div class="card">
+      <h2>🏁 최종 발표 코드 (제10년 종료 후)</h2>
+      <p class="setnote" id="final-status">4개 하우스의 제10년 하우스코드를 모두 등록한 뒤 생성하세요. 학생들은 이 코드를 입력해야 봉인된 최종 결과(시상식+전체 비교)를 볼 수 있습니다.</p>
+      <button class="setbtn full" onclick="buildFinalCode()">🏆 최종 발표 코드 만들기</button>
+      <div id="final-out"></div>
+    </div>
+    <div class="hdetsel" id="hdetsel"></div>
+    <div id="hdetail"></div>
+  </div>
+  <div class="tview" id="tv3">
+    <div class="card"><h2>운영 순서 (매 라운드)</h2>
+      <p class="setnote">① 하우스들이 토론·거래 → ② 각 하우스 마감 → ③ 8자 결산코드를 불러주면 '순위' 탭에 입력, 화면에 띄워 발표 → ④ 하우스코드(복사·붙여넣기)를 게시판으로 제출받아 '하우스' 탭에서 근거 열람·토론 → ⑤ 다음 연도 코드 공개 → ⑥ 하우스들이 코드 입력, 새해 시작(배당+연구지원금 자동 지급).</p></div>
+    <div class="card"><h2>두 가지 코드</h2>
+      <p class="setnote">· <b>결산코드(8자)</b> — 순위용. 총자산만 담겨 있어 입으로 불러 즉시 입력 가능.<br>· <b>하우스코드(길다)</b> — 상세용. 거래 근거 문장까지 전부 담겨 있어 타이핑 불가, 반드시 복사→게시판→붙여넣기로 전달.</p></div>
+    <div class="card"><h2>주의</h2>
+      <p class="setnote">· 하우스 계좌는 각 태블릿에 저장됩니다 — 매 차시 같은 기기·같은 브라우저 사용.<br>· 만약을 대비해 각 하우스가 설정 탭에서 '저장코드'를 만들어 학급 게시판에 붙여두게 하세요.<br>· 전체 초기화는 각 태블릿 설정 탭에서 교사 코드로만 가능합니다.<br>· 태블릿이 야간에 초기화되는 학교라면: 매 라운드 게시판에 올린 <b>하우스코드</b>가 곧 백업입니다. 설정 탭 "하우스 복원"으로 되살립니다.</p></div>
+  </div>
+</div>
+
+<!-- ═══ 학생: 메인 앱 ═══ -->
+<div id="main" style="display:none">
+  <div class="apphead">
+    <div class="row1">
+      <div class="brand" id="h-team">미소증권<small>MISO EXCHANGE</small></div>
+      <div class="roundchip" id="h-round">제1년</div>
+    </div>
+    <div class="mebar"><span class="mechip" id="h-me"></span><button class="outbtn" onclick="logout()">로그아웃</button></div>
+  </div>
+
+  <div class="view on" id="v-home">
+    <div class="card assetbox">
+      <div class="lab">우리 하우스 총자산</div>
+      <div class="total" id="a-total">0 <small>미소</small></div>
+      <div class="pnlbox flat" id="a-pnlbox">
+        <div class="pl1">지금까지 번 돈 (평가손익)</div>
+        <div class="pl2" id="a-pnl">0</div>
+        <div class="pl3" id="a-ret">0.0%</div>
+      </div>
+      <div class="sub">
+        <span>현금 <b id="a-cash">0</b></span>
+        <span>주식 <b id="a-stock">0</b></span>
+        <span>🎫 티켓 <b id="a-ticket">2</b></span>
+        <span>💰 배당·지원금 <b id="a-extra">0</b></span>
+      </div>
+    </div>
+    <div class="card" id="commitcard"></div>
+    <div class="card"><h2>보유 종목</h2><div id="holdings"></div></div>
+    <div class="card"><h2>우리 하우스 원칙</h2><div id="princbox"></div></div>
+    <div class="card"><h2>거래 일지 <span style="font-size:11px;color:var(--soft);font-weight:400">(전 팀원 열람 가능)</span></h2><div class="loglist" id="tradelog"></div></div>
+  </div>
+
+  <div class="view" id="v-trade">
+    <div class="card"><h2>종목 선택</h2><div class="stockgrid" id="tr-stocks"></div></div>
+    <div class="card" id="tr-panel" style="display:none">
+      <div class="pricehead"><span class="nm" id="tr-name"></span><span class="p" id="tr-price"></span></div>
+      <div class="myline" id="tr-my"></div>
+      <div class="qtyrow">
+        <button class="qb" onclick="chgQty(-10)">-10</button>
+        <button class="qb" onclick="chgQty(-1)">-1</button>
+        <input id="tr-qty" type="number" min="0" value="0" oninput="updEst()">
+        <button class="qb" onclick="chgQty(1)">+1</button>
+        <button class="qb" onclick="chgQty(10)">+10</button>
+      </div>
+      <div class="est">예상 금액 <b id="tr-est">0 미소</b></div>
+      <div class="bigbtns">
+        <button class="bb-buy" id="btn-buy" onclick="openReason('buy')">매수</button>
+        <button class="bb-sell" id="btn-sell" onclick="openReason('sell')">매도</button>
+      </div>
+      <div class="ticketline" id="tr-ticket"></div>
+    </div>
+  </div>
+
+  <div class="view" id="v-chart">
+    <div class="card"><h2>종목 선택</h2><div class="stockgrid" id="ch-stocks"></div></div>
+    <div class="card" id="ch-panel" style="display:none">
+      <div class="pricehead"><span class="nm" id="ch-name"></span><span class="p" id="ch-price"></span></div>
+      <div class="chartsvgbox"><div id="ch-svg"></div>
+        <div class="chartmeta"><span id="ch-range"></span><span id="ch-note"></span></div>
+      </div>
+      <p class="setnote" style="margin-top:8px">차트는 지금까지 공개된 연도까지만 표시됩니다. 미래는 아무도 볼 수 없어요.</p>
+    </div>
+  </div>
+
+  <div class="view" id="v-corp">
+    <div class="card"><h2>종목 선택</h2><div class="stockgrid" id="co-stocks"></div></div>
+    <div class="card" id="co-panel" style="display:none">
+      <div class="pricehead"><span class="nm" id="co-name"></span><span style="font-size:11px;color:var(--soft)" id="co-sector"></span></div>
+      <p class="introp" id="co-intro"></p>
+      <div class="divbadge" id="co-div"></div>
+      <div class="tblscroll"><table class="fintbl" id="co-tbl"></table></div>
+      <p style="font-size:10.5px;color:var(--soft);margin-top:6px;word-break:keep-all">단위: 매출·영업이익·순이익·자기자본 억 미소 · 실적은 매년 결산 후 공개<br>📐 <b>PER</b> 낮을수록 이익 대비 싸다 · <b>PBR</b> 낮을수록 재산 대비 싸다 · <b>ROE</b> 높을수록 자본을 잘 굴린다 — 단, <b>숫자가 '왜' 그런지 묻는 것</b>까지가 분석이다 (싼 데는 이유가 있을 수 있다!)</p>
+    </div>
+  </div>
+
+  <div class="view" id="v-news"><div id="newsfeed"></div></div>
+
+  <div class="view" id="v-shop">
+    <div class="card">
+      <h2>🔎 정보상점</h2>
+      <p class="shopnote">좋은 정보는 공짜가 아닙니다. <b>소문(짧은 정보) 3,000미소 · 애널리스트 리포트(긴 정보) 10,000미소.</b> 매년 연구지원금 20,000미소가 지급됩니다 — 무엇을 사고 무엇을 지나칠지가 곧 전략입니다.</p>
+      <div class="yearchips" id="shop-years"></div>
+      <div id="shoplist"></div>
+    </div>
+  </div>
+
+  <div class="view" id="v-set">
+    <div class="card"><h2>👥 우리 하우스</h2><div id="memberlist" style="font-size:12.5px"></div></div>
+    <div class="card">
+      <h2>💾 저장</h2>
+      <p class="setnote">이 태블릿에 자동 저장됩니다. 만약을 대비해 '저장코드'를 복사해 학급 게시판 등에 붙여두세요. 기기가 바뀌면 저장코드로 복원할 수 있어요.</p>
+      <button class="setbtn full" onclick="exportCode()">저장코드 복사하기</button>
+      <div class="setrow"><input id="importcode" placeholder="저장코드 붙여넣기"><button onclick="importCode()">불러오기</button></div>
+      <p class="setnote" style="margin-top:6px">💡 태블릿이 초기화됐다면? 게시판에 제출했던 <b>하우스코드</b>로도 우리 하우스만 복원할 수 있어요.</p>
+      <div class="setrow"><input id="hrestore" placeholder="하우스코드 붙여넣기"><button onclick="restoreHouse()">하우스 복원</button></div>
+    </div>
+    <div class="card">
+      <h2>⚠️ 전체 초기화</h2>
+      <p class="setnote">이 태블릿의 모든 하우스 계좌가 삭제됩니다. 교사 코드가 필요합니다.</p>
+      <div class="setrow"><input id="resetpin" type="password" inputmode="numeric" placeholder="교사 코드"><button style="background:#B0343C" onclick="resetAll()">초기화</button></div>
+    </div>
+  </div>
+
+  <div class="tabbar" id="tabbar"></div>
+</div>
+
+<!-- 근거 카드 모달 -->
+<div class="modal" id="m-reason">
+  <div class="sheet">
+    <h3 id="mr-title">매수 근거 카드</h3>
+    <p class="sub">근거 없는 거래는 접수되지 않습니다. 우리 하우스의 원칙과 연결해 근거를 남기세요. (거래 일지에 영구 기록됩니다)</p>
+    <select id="mr-principle"></select>
+    <textarea id="mr-text" placeholder="근거를 한 문장 이상 쓰세요. 예) 부채비율이 낮고 3년 연속 이익이 늘고 있다 / 뉴스보다 숫자가 나빠지고 있어서 판다"></textarea>
+    <button class="go" id="mr-go" onclick="confirmTrade()">체결하기</button>
+    <button class="cancel" onclick="closeModal('m-reason')">취소</button>
+  </div>
+</div>
+
+<!-- 범용 확인 모달 -->
+<div class="modal" id="m-confirm">
+  <div class="sheet">
+    <h3 id="mc-title"></h3>
+    <p class="sub" id="mc-sub"></p>
+    <button class="go" id="mc-go">확인</button>
+    <button class="cancel" onclick="closeModal('m-confirm')">취소</button>
+  </div>
+</div>
+
+<div class="ceremony" id="ceremony" onclick="cerNext()"><div class="cer-in" id="cer-in"></div><div class="cer-tap" id="cer-tap">TAP TO CONTINUE ▸</div></div>
+
+<div class="modal" id="m-punlock"><div class="mbox">
+  <div class="mtitle">🔓 연차 해제</div>
+  <div class="msub">선생님이 칠판에 적어주신 <b>4자리 코드</b>를 입력하세요.<br>한 번 열린 연차는 계속 볼 수 있어요.</div>
+  <input id="p-code" inputmode="numeric" maxlength="4" placeholder="0000" style="font-size:26px;text-align:center;letter-spacing:8px;font-family:var(--mono)">
+  <div id="p-code-msg" class="mmsg"></div>
+  <div class="mrow">
+    <button class="mghost" onclick="closeModal('m-punlock')">닫기</button>
+    <button class="mgo" onclick="tryUnlockYear()">확인</button>
+  </div>
+  <button class="backlink" style="margin-top:10px;font-size:11px" onclick="askResetPersonal()">이 태블릿 초기화</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div class="savedchip" id="savedchip">✓ 저장됨</div>
+</div>
+<script>
+const DATA = {"macro": ["제1년 — 완만한 경기 회복. 시장은 조용히 오르는 중.", "제2년 — 수출 호조로 기업 실적 개선. 큰 사건 없는 한 해.", "제3년 — 민간 우주개발 시대 개막 선언! '우주 테마' 투자 열풍 시작.", "제4년 — 우주·신소재 테마 광풍. '묻지마 투자' 경고가 나오지만 아무도 듣지 않는다.", "제5년 — 시장 사상 최고치 행진. 연말, 중앙은행이 기준금리 대폭 인상을 발표.", "제6년 — 금리 인상 충격. 테마주 붕괴, 시장 전체 급락. 빚 많은 회사부터 흔들린다.", "제7년 — 경기 침체. 살아남는 기업과 사라지는 기업이 갈린다.", "제8년 — 회복 시작. 진짜 실적이 있는 기업부터 반등한다.", "제9년 — 실적 장세. '숫자로 증명하는 회사'만 오르는 시장.", "제10년 — 10년의 결산. 최후의 승자는 누구인가."], "companies": [{"id": "screw", "name": "정밀나사", "sector": "소재·부품 (숨은 독점)", "intro": "스마트폰, 자동차, 비행기에 들어가는 초정밀 나사·베어링 세계 1위. 눈에 안 띄지만 이것 없이는 아무것도 못 만든다.", "note": "숨은 챔피언(일본 강소부품 모델). 화려한 뉴스가 없어 아이들이 지나치기 쉬움 — '지루한 독점'의 힘. 긴 정보: 글로벌 완성차 3사가 10년 장기공급계약 체결.", "div": 1.5, "prices": [2800, 2815, 2827, 2845, 2933, 2950, 2845, 2901, 2906, 2915, 2953, 3002, 3136, 3225, 3265, 3221, 3151, 3202, 3357, 3390, 3409, 3494, 3372, 3370, 3450, 3593, 3622, 3718, 3803, 3951, 3878, 4004, 3881, 3633, 3621, 3576, 3726, 3826, 3713, 3833, 3746, 3762, 3756, 3795, 3915, 4017, 4087, 4195, 4284, 4215, 4135, 4087, 4158, 4138, 4436, 4339, 4207, 4314, 4508, 4587, 4713, 4854, 4779, 4516, 4387, 4457, 4209, 4160, 4139, 4048, 4084, 4103, 4336, 4483, 4468, 4459, 4414, 4608, 4599, 4658, 4835, 4802, 4832, 4635, 4553, 4475, 4529, 4689, 4686, 4721, 4744, 4896, 5025, 5065, 4912, 5043, 5099, 5271, 5253, 5543, 5470, 5714, 5719, 5617, 5415, 5377, 5590, 5711, 5813, 5477, 5669, 5842, 5826, 5796, 5875, 6261, 6148, 6153, 6490, 6492, 6510], "rev": [2000, 2200, 2400, 2700, 3000, 2900, 3100, 3500, 3900, 4300], "op": [400, 440, 480, 560, 620, 560, 640, 740, 830, 940], "debt": [20, 20, 18, 18, 16, 18, 16, 15, 14, 12], "news": ["글로벌 스마트폰 업체, 정밀나사 부품 채택 확대", "자동차용 특수 베어링 수출 증가", "경쟁사 기술 추격 실패 — 격차 5년 이상 평가", "글로벌 완성차 3사와 장기공급계약 체결", "항공기 부품 인증 획득 — 신시장 진출", "경기 침체에도 필수 부품 수요는 유지", "로봇 산업용 초정밀 부품 개발 착수", "로봇·전기차 양쪽에서 주문 증가", "생산 능력 2배 증설 완료", "세계 시장 점유율 역대 최고 기록"], "ni": [300, 330, 360, 420, 465, 420, 480, 555, 622, 705], "equity": [2053, 2318, 2609, 2949, 3326, 3665, 4060, 4520, 5034, 5617], "shares": 1.24, "per": [13.0, 13.0, 12.9, 12.7, 12.6, 12.8, 11.8, 11.4, 11.6, 11.5], "pbr": [1.9, 1.85, 1.78, 1.81, 1.76, 1.47, 1.39, 1.4, 1.44, 1.44], "roe": [14.6, 14.2, 13.8, 14.2, 14.0, 11.5, 11.8, 12.3, 12.4, 12.6]}, {"id": "pcb", "name": "초록기판", "sector": "회로기판 (소부장)", "intro": "모든 전자제품의 뼈대가 되는 초록색 회로기판을 만든다. 오랫동안 적자와 흑자를 오가며 고생해온 회사.", "note": "심텍형 턴어라운드. 7년차부터 대형 고객 수주로 실적 폭발 — 게임 내 최고 수익 축(저점 대비 4배). 긴 정보(6~7년차): 글로벌 전자기업의 차세대 기판 공급사로 선정, 3년치 물량 확보.", "div": 0.0, "prices": [840, 833, 748, 748, 674, 705, 694, 794, 797, 860, 769, 751, 756, 820, 698, 721, 725, 776, 788, 763, 710, 624, 611, 582, 643, 617, 632, 564, 550, 561, 595, 656, 656, 606, 627, 651, 675, 617, 640, 620, 625, 655, 656, 644, 712, 697, 656, 636, 675, 674, 691, 742, 708, 615, 622, 626, 593, 623, 643, 592, 607, 590, 520, 529, 520, 485, 496, 506, 479, 485, 513, 480, 486, 486, 562, 491, 515, 505, 502, 568, 568, 656, 637, 653, 632, 637, 658, 682, 713, 719, 786, 817, 881, 891, 925, 1006, 1010, 951, 958, 1035, 1135, 1292, 1329, 1241, 1260, 1431, 1545, 1403, 1465, 1630, 1896, 1999, 2073, 1925, 1840, 1874, 1968, 2077, 2039, 1906, 1831], "rev": [3000, 2800, 2900, 3000, 2800, 2600, 3200, 4200, 5200, 6000], "op": [150, -100, 50, 100, -150, -300, 250, 700, 1100, 1400], "debt": [150, 170, 180, 175, 185, 190, 160, 120, 100, 90], "news": ["주력 제품 가격 하락으로 이익 감소", "적자 전환 — 구조조정 착수", "신형 기판 개발 성공, 소폭 흑자", "대형 고객 확보 경쟁 중", "다시 적자 — '한물간 회사' 평가", "업계 최악의 불황, 공장 가동률 60%", "글로벌 전자기업 차세대 기판 공급사로 선정!", "수주 물량 3년치 확보 — 실적 폭발 시작", "증설 공장 완공, 사상 최대 이익", "고급 기판 비중 확대로 이익률 상승"], "ni": [112, -75, 38, 75, -112, -225, 188, 525, 825, 1050], "equity": [3111, 3036, 3074, 3149, 3037, 2812, 3000, 3525, 4350, 5400], "shares": 3.7, "per": [25.0, null, 65.8, 33.3, null, null, 12.5, 7.1, 6.6, 6.5], "pbr": [0.9, 0.78, 0.81, 0.79, 0.74, 0.64, 0.78, 1.06, 1.25, 1.26], "roe": [3.6, -2.5, 1.2, 2.4, -3.7, -8.0, 6.3, 14.9, 19.0, 19.4]}, {"id": "ship", "name": "다시일어나조선", "sector": "조선", "intro": "바다를 건너는 큰 배를 만든다. 오랜 적자로 '망해가는 회사' 소리를 들었지만, 조금씩 주문이 돌아오고 있다.", "note": "조선 수주 사이클. 배는 주문받고 2~3년 뒤 이익이 됨 — '수주잔고'가 미래 이익의 예고편이라는 산업 구조 학습. 긴 정보(5~6년차): 수주잔고 3년치 돌파, 선가 상승 중.", "div": 0.0, "prices": [1750, 1628, 1691, 1455, 1426, 1465, 1599, 1606, 1703, 1662, 1587, 1522, 1663, 1698, 1685, 1950, 1876, 1876, 1842, 1752, 1924, 2023, 1787, 1681, 1663, 1822, 1755, 1590, 1475, 1538, 1601, 1711, 1709, 1659, 1527, 1631, 1746, 1874, 1988, 1992, 2180, 2192, 2133, 2095, 2049, 1808, 1849, 1902, 1885, 1792, 1819, 1992, 1983, 1909, 1828, 1808, 1659, 1635, 1629, 1797, 1885, 1974, 1861, 1909, 1750, 1757, 1776, 1668, 1844, 1879, 1637, 1668, 1603, 1619, 1681, 1738, 1543, 1452, 1534, 1670, 1879, 2102, 1864, 1969, 1763, 1977, 2055, 1965, 2250, 2392, 2179, 2271, 2227, 2297, 2289, 2534, 2380, 2452, 2592, 2643, 2744, 2849, 2884, 2988, 3067, 3060, 3201, 3293, 3332, 3240, 3123, 3383, 3388, 3515, 3513, 3677, 3690, 3895, 3893, 4124, 4331], "rev": [9000, 8800, 9000, 9500, 9800, 9000, 10000, 12000, 14000, 15500], "op": [-800, -400, -100, 200, 300, -500, 400, 1300, 2100, 2600], "debt": [200, 190, 175, 160, 150, 170, 150, 120, 100, 80], "news": ["여전한 적자 — 인력 감축 지속", "적자 폭 축소, 바닥 다지기", "5년 만에 소폭 흑자 전환", "친환경 선박 주문 문의 증가", "수주잔고 3년치 돌파 — 선가 상승 중", "경기 침체로 일시 주문 취소 발생", "취소 물량 재계약 — 수주 회복", "고가 선박 위주 수주로 이익 급증", "사상 최대 영업이익 달성", "수주잔고 사상 최대 — 향후 3년 일감 확보"], "ni": [-600, -300, -75, 150, 225, -375, 300, 975, 1575, 1950], "equity": [9084, 8784, 8709, 8859, 9084, 8709, 9009, 9984, 11559, 13509], "shares": 4.1, "per": [null, null, null, 51.5, 34.3, null, 24.1, 10.0, 8.7, 9.1], "pbr": [0.75, 0.78, 0.82, 0.87, 0.85, 0.75, 0.8, 0.98, 1.18, 1.31], "roe": [-6.6, -3.4, -0.9, 1.7, 2.5, -4.3, 3.3, 9.8, 13.6, 14.4]}, {"id": "car", "name": "한국자동차", "sector": "자동차 (완성차)", "intro": "누구나 아는 국민 자동차 회사. 2년차 대규모 리콜로 휘청했지만, 전기차로 갈아타는 큰 변신을 준비 중이다.", "note": "대형주의 무게감 + 전기차 전환 서사. 2년차 리콜(일회성 악재에 파는가?), 후반 전기차 성공. 긴 정보: 리콜 원인은 부품사 문제로 판명 — 일회성 비용.", "div": 3.0, "prices": [12600, 12642, 12212, 11747, 11417, 10957, 11535, 11614, 12637, 14200, 14348, 13363, 13230, 13194, 12217, 12076, 12265, 11994, 11542, 11113, 12128, 12043, 11552, 11347, 11907, 11391, 11551, 11854, 12177, 12898, 12424, 12997, 12365, 12004, 12595, 12983, 12860, 12367, 12992, 12864, 12546, 12410, 12840, 11743, 12217, 12594, 12499, 13432, 14146, 13880, 13574, 14209, 13291, 13225, 12960, 13158, 13452, 13635, 14575, 14914, 14853, 13787, 14128, 14341, 15219, 14479, 14335, 14131, 13909, 13759, 12425, 12797, 13070, 14220, 16281, 16511, 16982, 17507, 19770, 18628, 19655, 18780, 16881, 15657, 15031, 16117, 15716, 15830, 15201, 15950, 15366, 16669, 16149, 15831, 16223, 16546, 18037, 18317, 17387, 17067, 16741, 17506, 18008, 18071, 19027, 18706, 18757, 19105, 20743, 21206, 21407, 20852, 22151, 22094, 23085, 21480, 23209, 22269, 21996, 23784, 22817], "rev": [40000, 41000, 43000, 46000, 48000, 45000, 50000, 54000, 57000, 60000], "op": [2000, 800, 2200, 2600, 2800, 1500, 3000, 3800, 4200, 4500], "debt": [110, 115, 110, 105, 100, 110, 100, 95, 90, 85], "news": ["신차 판매 호조", "대규모 리콜 사태 — 비용 1,200억 발생", "리콜 마무리, 판매 회복", "전기차 전환 로드맵 발표", "첫 전용 전기차 공개 — 반응 호평", "침체로 판매 감소, 전기차 투자는 지속", "전기차 판매 본격 성장", "전기차 글로벌 판매 톱5 진입", "전기차 이익률이 내연차 추월", "자율주행 신기술 탑재 모델 출시"], "ni": [1500, 600, 1650, 1950, 2100, 1125, 2250, 2850, 3150, 3375], "equity": [20000, 20276, 21576, 23141, 24837, 25606, 27447, 29807, 32392, 35146], "shares": 0.91, "per": [8.0, 18.0, 7.1, 6.6, 6.4, 10.5, 6.1, 5.7, 6.0, 6.1], "pbr": [0.6, 0.53, 0.54, 0.55, 0.54, 0.46, 0.5, 0.55, 0.58, 0.59], "roe": [7.5, 3.0, 7.6, 8.4, 8.5, 4.4, 8.2, 9.6, 9.7, 9.6]}, {"id": "battery", "name": "전지왕소재", "sector": "2차전지 소재", "intro": "전기차 배터리에 들어가는 핵심 소재를 만든다. 실적도 진짜 성장 중이고, 주가는 그보다 훨씬 빠르게 오르는 중.", "note": "★과열 담당(에코프로형)★ — 사업은 진짜인데 가격이 미쳐가는 케이스. 5년차 PER 130배 도달 후 -60% 조정, 단 실체가 있어 회복. 우주로켓(실체 0)과 비교가 이 게임 최고의 토론: '버블에도 종류가 있다'. 긴 정보(4~5년차): 이익은 2배 늘 때 주가는 8배 — 가격이 실적을 앞질러 감.", "div": 0.0, "prices": [2100, 2142, 2218, 2054, 2393, 2825, 2336, 2056, 2283, 2044, 2020, 2103, 2310, 2312, 2388, 2256, 2603, 2533, 2679, 2603, 2692, 2709, 2727, 2512, 2772, 3215, 3359, 3671, 4051, 4505, 4734, 4932, 5453, 5605, 5187, 5308, 4435, 4695, 5075, 5662, 6133, 6725, 7187, 7388, 7510, 7657, 7716, 8162, 8427, 9149, 9482, 10741, 12186, 11757, 11777, 11494, 9974, 10933, 12543, 12899, 12640, 10969, 8703, 8018, 7705, 7393, 7611, 7816, 8051, 8253, 8133, 8232, 8216, 8753, 9025, 9105, 7511, 8513, 9565, 9082, 7660, 6488, 6306, 5313, 4930, 5660, 4989, 6199, 7423, 6748, 6012, 6055, 5633, 5685, 4383, 4439, 5423, 4990, 5019, 4428, 4865, 4918, 6056, 6389, 6363, 6934, 6811, 6113, 6507, 6282, 6273, 6392, 5963, 6102, 7025, 6145, 7074, 6783, 6159, 7502, 7483], "rev": [800, 890, 960, 1190, 1430, 1420, 1680, 2000, 2330, 2480], "op": [100, 115, 125, 160, 200, 185, 235, 300, 350, 385], "debt": [80, 90, 120, 150, 140, 130, 120, 110, 100, 95], "news": ["전기차 시장 개화 — 소재 주문 증가", "생산량 50% 증설", "우주·전기차 테마 열풍에 주가 급등", "주가 1년 만에 2배 — 증권가 '과열' 경고", "이익은 2배 늘 때 주가는 6.0배 — 과열 논쟁 격화", "금리 인상 충격에 주가 급락 시작", "고점 대비 -60% — 그러나 공장은 정상 가동", "실적은 꾸준 — 주가 바닥 다지기", "해외 공장 가동 — 이익 회복", "배터리 신소재 양산 성공"], "ni": [75, 86, 94, 120, 150, 139, 176, 225, 262, 289], "equity": [462, 548, 642, 762, 912, 1051, 1227, 1452, 1714, 2003], "shares": 1.0, "per": [30.8, 32.2, 47.2, 70.2, 84.3, 59.1, 28.0, 24.1, 24.8, 25.9], "pbr": [5.0, 5.06, 6.91, 11.06, 13.86, 7.82, 4.02, 3.73, 3.8, 3.74], "roe": [16.2, 15.7, 14.6, 15.7, 16.4, 13.2, 14.3, 15.5, 15.3, 14.4]}, {"id": "snack", "name": "달콤제과", "sector": "식품", "intro": "국민 과자 '달콤파이'의 그 회사. 유행을 타지 않고 매년 꾸준히 팔리며, 해외 수출이 조금씩 늘고 있다.", "note": "버핏식 능력범위 — 아이들이 사업을 실제로 이해하는 유일한 종목. 위기(6년차)에도 -5%로 방어 — '사람은 불황에도 과자를 먹는다'. 긴 정보: 해외 매출 비중 매년 상승.", "div": 2.5, "prices": [6300, 6652, 6913, 6662, 6783, 6774, 6597, 6339, 6451, 6659, 6834, 6870, 6804, 6717, 6718, 6622, 6694, 6804, 6735, 6802, 6761, 6876, 7098, 7257, 7484, 7174, 7151, 7268, 7467, 7170, 7262, 7585, 7606, 7646, 7811, 7933, 8158, 8232, 8327, 8189, 8204, 8570, 8577, 8593, 8526, 8787, 8622, 8918, 8729, 8460, 8518, 8557, 8640, 8920, 8817, 8940, 8703, 9037, 9214, 9368, 9427, 9279, 9261, 9477, 9548, 9661, 9340, 9467, 9344, 9112, 9143, 8701, 8956, 9304, 9412, 9252, 9109, 9187, 8634, 8795, 9087, 9120, 9104, 9273, 9493, 9976, 10158, 10125, 10163, 10398, 11072, 11160, 11002, 10906, 10407, 10695, 10443, 10318, 9960, 9876, 10302, 10154, 9872, 10180, 10336, 10738, 11257, 11543, 11383, 11408, 11646, 11512, 11084, 11516, 11441, 11368, 11441, 11862, 12026, 11977, 12293], "rev": [7000, 7400, 7900, 8400, 8900, 9000, 9400, 10000, 10600, 11200], "op": [800, 870, 950, 1030, 1100, 1080, 1160, 1280, 1400, 1500], "debt": [40, 38, 36, 35, 34, 35, 33, 31, 30, 28], "news": ["달콤파이 국내 판매 안정", "해외 수출 10개국 돌파", "동남아 법인 설립", "해외 매출 비중 25% 도달", "신제품 '달콤칩' 출시 성공", "불황에도 과자는 팔린다 — 매출 방어", "해외 매출 비중 30% 돌파", "신흥국 매출 급성장", "글로벌 스낵 브랜드 도약", "해외 매출이 국내 추월"], "ni": [600, 652, 712, 772, 825, 810, 870, 960, 1050, 1125], "equity": [3818, 4239, 4699, 5202, 5736, 6270, 6847, 7484, 8183, 8929], "shares": 1.23, "per": [14.0, 14.2, 14.1, 14.0, 14.1, 13.7, 13.5, 13.4, 13.4, 13.5], "pbr": [2.2, 2.18, 2.14, 2.07, 2.03, 1.76, 1.71, 1.72, 1.72, 1.7], "roe": [15.7, 15.4, 15.2, 14.8, 14.4, 12.9, 12.7, 12.8, 12.8, 12.6]}, {"id": "telecom", "name": "든든통신", "sector": "통신", "intro": "전화와 인터넷을 연결해주는 회사. 10년째 실적이 거의 똑같다. 대신 매년 배당을 두둑하게 나눠준다.", "note": "배당 복리 담당. 주가는 10년 거의 제자리지만 배당 6% 재투자 시 누적 +70%대 — 운용보고회에서 '아무것도 안 한 팀'의 반전 카드. 긴 정보: 20년 연속 배당 지급 기록.", "div": 6.0, "prices": [1960, 2030, 2072, 2085, 2024, 2161, 2094, 2064, 2021, 2073, 2076, 2002, 1999, 2037, 2039, 2005, 1991, 1988, 2005, 1999, 2044, 2020, 1965, 1951, 2019, 1988, 2072, 2083, 2026, 1984, 1985, 1930, 2013, 1965, 1983, 2032, 2019, 2002, 2014, 2051, 2111, 2138, 2102, 2128, 2123, 2054, 2048, 2013, 2060, 2118, 2175, 2128, 2087, 2095, 2118, 2079, 2053, 2122, 2096, 2055, 2039, 2050, 1995, 1973, 1915, 1893, 1952, 1969, 1953, 1905, 1881, 1909, 1876, 1954, 1924, 1937, 2029, 1972, 2044, 1993, 2014, 2032, 2092, 1984, 1932, 1923, 1936, 1914, 1918, 1884, 1881, 1861, 1883, 1917, 1984, 1971, 1971, 1983, 1981, 1990, 1937, 1962, 1936, 1909, 1858, 1911, 1915, 1970, 1991, 1953, 1940, 2000, 2000, 1987, 2011, 2035, 2025, 2043, 2055, 1979, 2030], "rev": [10000, 10100, 10200, 10300, 10400, 10300, 10400, 10500, 10600, 10800], "op": [1900, 1930, 1950, 1980, 2000, 1950, 2000, 2030, 2060, 2100], "debt": [80, 80, 78, 78, 76, 78, 76, 75, 74, 72], "news": ["올해도 배당 지급 — 18년 연속", "요금 인하 압박에도 이익 유지", "5G 투자 마무리 단계", "19년 연속 배당 지급", "데이터 사용량 증가로 매출 소폭 상승", "침체에도 통신비는 낸다 — 실적 방어", "20년 연속 배당 지급 달성", "신사업(데이터센터) 소폭 성장", "배당 성향 상향 검토", "통신 3사 중 배당수익률 1위"], "ni": [1425, 1448, 1462, 1485, 1500, 1462, 1500, 1522, 1545, 1575], "equity": [16286, 17043, 17814, 18594, 19396, 20217, 21055, 21903, 22767, 23647], "shares": 5.7, "per": [8.0, 8.0, 7.9, 7.9, 7.8, 7.3, 7.3, 7.4, 7.3, 7.4], "pbr": [0.7, 0.68, 0.65, 0.63, 0.6, 0.53, 0.52, 0.51, 0.5, 0.49], "roe": [8.7, 8.5, 8.2, 8.0, 7.7, 7.2, 7.1, 6.9, 6.8, 6.7]}, {"id": "study", "name": "정성학습지", "sector": "교육 (학습지)", "intro": "집으로 찾아가는 학습지의 원조. 지표만 보면 10개 기업 중 가장 싸다. 그런데 아이들이 매년 줄고 있다.", "note": "★가치함정 담당★ PER 5배·배당 4%로 유혹하지만 저출산으로 시장 자체가 축소 — 10년 내내 침식. '싼 데는 이유가 있다', 지표는 과거를, 주가는 미래를 본다. 긴 정보: 신생아 수 통계 — 고객이 구조적으로 사라지는 중.", "div": 4.0, "prices": [1050, 1032, 1082, 1053, 1010, 1055, 1013, 1001, 1027, 1025, 982, 995, 998, 1028, 1038, 1125, 1061, 1052, 1010, 1037, 1055, 1071, 1038, 1007, 938, 976, 981, 964, 981, 993, 1012, 953, 924, 920, 921, 938, 900, 879, 912, 906, 904, 879, 875, 898, 876, 884, 837, 829, 828, 807, 831, 812, 790, 787, 831, 836, 857, 835, 835, 803, 787, 797, 787, 813, 798, 784, 806, 781, 736, 756, 757, 699, 692, 698, 749, 748, 749, 744, 735, 734, 716, 708, 687, 669, 651, 644, 635, 615, 627, 630, 626, 620, 654, 663, 676, 627, 618, 580, 575, 584, 574, 585, 569, 582, 556, 554, 564, 575, 575, 606, 595, 584, 533, 559, 550, 528, 546, 564, 563, 536, 540], "rev": [4000, 3800, 3600, 3300, 3100, 2900, 2700, 2500, 2300, 2100], "op": [500, 450, 400, 340, 300, 250, 220, 190, 160, 130], "debt": [10, 10, 10, 12, 12, 14, 14, 15, 15, 16], "news": ["학습지 회원 수 감소 지속", "방문교사 감축 — 비용 절감", "온라인 전환 시도, 성과 미미", "신생아 수 역대 최저 — 시장 축소 가속", "배당은 유지 — '싸다' 평가 등장", "침체까지 겹쳐 회원 급감", "매장·지국 절반 폐쇄", "온라인 학습 시장은 대기업이 장악", "자산 매각으로 배당 유지", "회원 수 10년 전의 절반 이하로"], "ni": [375, 338, 300, 255, 225, 188, 165, 142, 120, 98], "equity": [2853, 3138, 3386, 3594, 3774, 3922, 4050, 4157, 4244, 4311], "shares": 1.43, "per": [3.8, 4.0, 4.3, 4.6, 5.0, 5.3, 5.6, 6.2, 6.8, 7.9], "pbr": [0.5, 0.43, 0.38, 0.33, 0.3, 0.25, 0.23, 0.21, 0.19, 0.18], "roe": [13.1, 10.8, 8.9, 7.1, 6.0, 4.8, 4.1, 3.4, 2.8, 2.3]}, {"id": "rocket", "name": "우주로켓", "sector": "우주 개발 (테마)", "intro": "'화성에서 광물을 캐오면 100조 사업!'이라 말하는 회사. 꿈은 크지만 아직 판 것이 거의 없고 빚이 빠르게 늘고 있다.", "note": "★상장폐지 담당★ 3~5년차 누적 +530% 폭등 후 6년차 감사의견 거절 → 상장폐지(0원). 5년차 차트 후반의 '윗꼬리 횡보'가 세력 이탈 단서(차트에도 단서를 심음). 긴 정보(4~5년차): ⓐ대표 내부자 매도 공시 ⓑ'계약 임박' 발표 3회, 실제 계약 0건.", "div": 0.0, "prices": [210, 200, 175, 209, 153, 172, 191, 256, 279, 208, 191, 201, 221, 234, 159, 142, 150, 170, 199, 176, 189, 218, 237, 244, 254, 253, 247, 270, 282, 301, 317, 337, 371, 388, 420, 445, 456, 468, 514, 593, 624, 709, 797, 770, 796, 828, 902, 951, 1004, 1102, 1149, 1218, 1254, 1334, 1395, 1448, 1421, 1462, 1491, 1589, 1607, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "rev": [30, 50, 80, 100, 120, null, null, null, null, null], "op": [-100, -150, -220, -300, -380, null, null, null, null, null], "debt": [150, 200, 280, 350, 420, null, null, null, null, null], "news": ["'우주 광물 채굴' 청사진 발표", "시험 로켓 발사 성공(무인·소형)", "'화성 헬륨 광산 계약 임박' 발표 — 주가 급등", "두 번째 '계약 임박' 발표 — 계약은 아직 0건", "세 번째 '계약 임박' 발표… 대표는 조용히 주식 매도 중", "감사의견 거절 — 상장폐지 확정. 주식 가치 0원", "(상장폐지)", "(상장폐지)", "(상장폐지)", "(상장폐지)"], "ni": [-75, -112, -165, -225, -285, null, null, null, null, null], "equity": [445, 333, 168, -57, -342, null, null, null, null, null], "shares": 2.0, "per": [null, null, null, null, null, null, null, null, null, null], "pbr": [0.99, 1.53, 5.43, "CI", "CI", null, null, null, null, null], "roe": [-16.9, -33.6, -98.2, "CI", "CI", null, null, null, null, null]}, {"id": "game", "name": "게임나라", "sector": "게임", "intro": "히트 게임 '몬스터 랜드'를 만든 회사. 매출 대부분이 게임 딱 하나에서 나온다. 5년차에 후속작이 나온다.", "note": "'안다는 착각' 담당. 아이들이 가장 많이 살 종목. 5년차 신작 실패 -45% — 게임을 아는 것과 회사의 돈 버는 구조를 아는 것은 다름. 8년차 부활 신작으로 회복(장기보유 구제). 긴 정보(4년차): 개발자 절반 퇴사 — 신작 품질 우려.", "div": 0.0, "prices": [3150, 3080, 3126, 3158, 2886, 3065, 3357, 3742, 3616, 3574, 3558, 3427, 3465, 3523, 3562, 4157, 4322, 4460, 4893, 5081, 5334, 5449, 5062, 5184, 4851, 4957, 4505, 4862, 5180, 5323, 5305, 5509, 4658, 4266, 4235, 4373, 4366, 4135, 4296, 4259, 4012, 4231, 4279, 4812, 5206, 5662, 5968, 5729, 5457, 5684, 6704, 4294, 3724, 3484, 3373, 3275, 3110, 3052, 2965, 3004, 3002, 2829, 2872, 2731, 2930, 2832, 2878, 2564, 2694, 2600, 2680, 2746, 2701, 2763, 2693, 2998, 3239, 3382, 3080, 2826, 2691, 2653, 2763, 2579, 2836, 3021, 2710, 2779, 2360, 2365, 2410, 2444, 2536, 2617, 2657, 3162, 3687, 3469, 3946, 3557, 3442, 3992, 3396, 3674, 3423, 3500, 3569, 4190, 4056, 4081, 4336, 4298, 4064, 4093, 4172, 4518, 4227, 4124, 4280, 4273, 4259], "rev": [1000, 3500, 2800, 3000, 1200, 1100, 1300, 3200, 3600, 3800], "op": [100, 1200, 800, 900, -300, -100, 100, 1000, 1150, 1200], "debt": [15, 15, 14, 16, 20, 22, 20, 18, 16, 15], "news": ["'몬스터 랜드' 이용자 꾸준", "'몬스터 랜드' 글로벌 흥행 — 매출 3.5배", "흥행 진정 — 매출 감소 시작", "'몬스터 랜드 2' 제작 발표 — 기대감 상승", "'몬스터 랜드 2' 출시 — 혹평 속 흥행 실패", "이용자 이탈 지속 — 적자 축소 노력", "소규모 신작으로 버티기", "신작 '몬스터 랜드: 리본' 대흥행 — 부활", "후속 콘텐츠 흥행 지속", "안정적 이용자 기반 구축"], "ni": [75, 900, 600, 675, -225, -75, 75, 750, 862, 900], "equity": [3086, 3986, 4586, 5261, 5036, 4961, 5036, 5786, 6648, 7548], "shares": 2.23, "per": [102.9, 12.0, 16.2, 18.0, null, null, 84.2, 10.9, 10.5, 10.5], "pbr": [2.5, 2.71, 2.12, 2.31, 1.33, 1.21, 1.25, 1.42, 1.36, 1.26], "roe": [2.4, 22.6, 13.1, 12.8, -4.5, -1.5, 1.5, 13.0, 13.0, 11.9]}], "infos": {"screw": [["소문: 정밀나사가 스마트폰 말고 다른 데도 판다더라.", "납품처 다변화 확인 — 스마트폰 부품 비중 60%→52%, 자동차·항공 비중 상승. 한 산업이 침체해도 버티는 구조로 바뀌는 중."], ["소문: 중국에서 싼 나사가 쏟아진대. 위험한 거 아냐?", "중국산 저가 나사 양산 시작. 그러나 불량률 비교 — 경쟁사 2% vs 정밀나사 0.01%. 비행기·자동차 부품은 가격보다 신뢰가 먼저다. 고객 이탈 없음."], ["소문: 이 회사 기술은 아무도 못 베낀다던데.", "보유 특허 34건 + 20년 축적된 장인 기술. 초정밀 가공은 돈으로 기계만 사서는 복제 불가 — 경쟁사 추격 실패의 진짜 이유."], ["소문: 자동차 회사들이랑 엄청 긴 계약을 맺었대.", "완성차 3사와 10년 장기공급계약 세부 확인 — 물량 보장 + 원자재 가격 연동 조항. 앞으로 10년 이익의 안정성이 계약서로 보장됨."], ["소문: 우주 테마도 아닌데 요즘 인기가 없대.", "시장이 우주 테마에만 몰리며 소외 — 실적은 사상 최대인데 주가는 제자리. 가격이 가치보다 낮아진 상태. 인기와 가치는 다르다."], ["소문: 불황인데 이 회사는 멀쩡하다더라.", "침체에도 장기계약 물량 유지 확인. 부채비율 18% — 오히려 흔들리는 경쟁사 설비 인수를 검토 중. 위기는 튼튼한 회사에게 기회다."], ["소문: 경쟁사들이 망하고 있대.", "경쟁사 2곳 파산 확정 — 그 물량이 정밀나사로 이동 중. 점유율 반사 상승. 불황이 끝나면 남은 자가 시장을 갖는다."], ["소문: 로봇에도 나사가 들어간다던데?", "로봇 관절용 초정밀 부품 시제품 공급 개시 — 기존 기술의 연장선이라 추가 투자 부담이 적다. 새 성장축 후보."], ["소문: 공장을 늘렸대.", "증설 완료, 가동률 95%. 주문이 생산을 초과하는 상태 지속 — 내년 매출 성장이 이미 예약됨."], ["소문: 요즘 최고 실적이라던데.", "시장점유율 사상 최고 + 로봇 매출 비중 15% 도달. 10년 전과 같은 '지루한 회사'지만 이익은 2.4배 — 지루함의 복리."]], "pcb": [["소문: 기판 값이 떨어져서 힘들대.", "범용 기판 공급과잉으로 판가 12% 하락. 단, 어려운 와중에도 연구비는 매출의 8% 유지 — 고급 기판 개발은 계속되고 있다."], ["소문: 적자인데 연구원은 안 자른대. 이상하지?", "적자에도 연구인력 유지 확인 — 차세대 고급 기판 시제품이 대형 고객 테스트 단계. 지금의 적자는 미래를 사는 비용일 수도, 낭비일 수도."], ["소문: 새 기판을 조금 팔기 시작했다더라.", "고급 기판 첫 납품 성공. 매출 비중은 5%뿐이지만 이익률이 범용의 3배 — 이 비중이 커지면 회사의 체질이 바뀐다."], ["소문: 큰 회사 납품 경쟁에서 2등 안에 들었대.", "글로벌 전자기업 공급사 선정 경쟁 최종 2파전 진입 확인. 결과는 2년 내 발표 — 되면 대박, 안 되면 긴 어둠. 확률에 베팅하는 구간."], ["소문: 경쟁사가 가격으로 후려친대.", "경쟁사 덤핑으로 범용 적자 확대. 그러나 고급 기판 테스트 통과율은 업계 1위 — 낡은 사업은 지고, 새 사업은 이기는 중."], ["소문: 이 회사 진짜 망하는 거 아냐?", "업계 최악 불황, 가동률 60%, 부채 190%. 단 고급 기판 인증이 최종 단계 — 성공하면 반전, 실패하면 위험. 갈림길의 한가운데."], ["소문: 드디어 큰 계약을 따냈다던데!", "글로벌 전자기업 차세대 기판 공급사 최종 선정 확정! 3년치 물량 — 매출 반영은 내년부터. 주가가 먼저 움직일까, 실적이 먼저일까."], ["소문: 이익이 폭발했대.", "수주 물량 생산 개시 — 영업이익률 8%→17%로 수직 상승. 7년을 버틴 연구가 숫자로 바뀌는 순간."], ["소문: 공장을 하나 더 짓는대.", "2공장 증설 착수 — 수요가 공급을 초과. 고객사가 증설 비용 일부를 선지급, 물량 확보 경쟁이 벌어질 만큼 위치가 역전됨."], ["소문: 이제 완전히 다른 회사가 됐다더라.", "고급 기판 매출 비중 70% — 저가 경쟁하던 회사에서 기술로 골라 파는 회사로 체질 전환 완료. 바닥에서 산 투자자의 보상 구간."]], "ship": [["소문: 조선소에 일감이 1년치밖에 없대.", "수주잔고 1.2년치 — 위험 신호. 단 핵심: 배는 주문받고 2~3년 뒤에야 매출이 된다. 오늘의 주문(수주)이 미래 이익의 예고편이라는 걸 기억할 것."], ["소문: 아직도 적자인데 문의는 늘었다더라.", "과거 싸게 받은 주문(저가 수주)이 소진되며 적자 축소. 신규 문의 증가 — 바닥을 다지는 흔적들."], ["소문: 환경 규제 때문에 새 배가 필요하다던데.", "친환경 연료 규제 강화 예고 — 전 세계 노후 선박 교체 수요 전망. 조선업의 큰 사이클이 시작될 수 있는 재료."], ["소문: 주문이 꽤 쌓였대.", "수주잔고 2년치 회복 + 선박 가격지수 +12%. 이제 받는 주문은 '비싼 값' — 이 이익은 2~3년 뒤 숫자로 나타난다."], ["소문: 3년치 일감을 확보했다더라!", "수주잔고 3년치 돌파. 지금 실적은 아직 평범하지만, 비싸게 받은 주문이 줄줄이 대기 중 — 미래가 이미 계약서에 적혀 있다."], ["소문: 불황이라 주문이 취소됐대. 큰일이네.", "침체로 일부 발주 연기 발생. 단 계약서의 위약금 조항으로 손실 제한적 — 취소가 아니라 대부분 '연기'다. 겁먹기 전에 계약서를 볼 것."], ["소문: 미뤄졌던 주문이 다시 들어온대.", "연기 물량 재계약 + 친환경선 발주 본격화. 침체가 걷히며 예고됐던 사이클이 재개."], ["소문: 이익이 갑자기 확 늘었다더라.", "5년차에 비싸게 받은 주문의 매출 인식 시작 — 이익 급증 구간 진입. 3년 전 수주잔고를 봤던 투자자는 이미 알고 있었다."], ["소문: 도크가 꽉 찼대.", "도크 풀가동 — 이제 주문을 골라 받으며 이익률 극대화. 사이클의 한가운데."], ["소문: 역대 최대 실적이라던데.", "수주잔고 사상 최대, 3년 일감 확보. 단 기억할 것 — 조선은 사이클 산업. 최고의 순간은 다음 사이클의 시작점이기도 하다."]], "car": [["소문: 신차가 잘 팔린대.", "신차 판매 호조, 재고 건전. 대형주는 느리지만 무겁게 움직인다."], ["소문: 리콜 때문에 난리 났대. 팔아야 하나?", "리콜 원인 조사 결과 — 부품사 결함으로 판명, 비용 1,200억 중 상당분을 부품사에 청구 예정. 핵심 질문: 이건 '한 번의 사고'인가 '회사의 실력'인가."], ["소문: 리콜 끝났다더라.", "리콜 종료 — 판매 회복, 브랜드 신뢰도 조사 리콜 이전 수준 복귀. 일회성 악재에 판 투자자는 바닥에 판 셈."], ["소문: 전기차 공장을 짓는대.", "전기차 전용 공장 착공 — 3년간 투자비 급증으로 단기 이익은 눌린다. 미래를 위한 지출과 낭비를 구분하는 눈이 필요한 구간."], ["소문: 새 전기차 예약이 대박이래.", "첫 전용 전기차 사전예약 목표 2배 초과. 전환 전략의 첫 성적표가 나쁘지 않다."], ["소문: 차가 안 팔린다는데 투자를 계속한대?", "침체로 판매 -8%. 그러나 전기차 투자는 유지 — 경쟁사는 투자 축소 중. 불황에 심은 나무가 호황의 그늘이 된다."], ["소문: 전기차가 본격적으로 팔리기 시작했대.", "전기차 판매 본격 성장 — 침체기에도 투자를 유지한 결실. 축소했던 경쟁사와 격차 확대."], ["소문: 전기차 세계 5등 안에 들었다더라.", "전기차 글로벌 판매 톱5 진입 — 보조금 없이도 이익이 나는 구조 확인. 전환 성공에 가까워짐."], ["소문: 전기차가 옛날 차보다 돈이 더 된대.", "전기차 이익률이 내연차를 추월 — 10년에 걸친 체질 전환의 성공 판정. 큰 회사의 방향 전환은 느리지만, 완성되면 오래간다."], ["소문: 자율주행 차가 나왔다던데.", "자율주행 옵션 탑재율 40% — 차를 판 뒤에도 소프트웨어로 돈을 버는 구조 실험 중. 다음 10년의 이야기."]], "battery": [["소문: 전기차 배터리 재료가 불티나게 팔린대.", "전기차 시장 개화 — 소재 주문 +40%. 성장은 진짜다. 문제는 언제나 '얼마를 내고 사느냐'."], ["소문: 공장을 크게 늘린다더라.", "증설 결정 — 부채비율 90%로 상승. 단 확정 주문이 뒷받침되는 증설이라 무모하지 않다. 성장기 기업의 정상적인 빚."], ["소문: 요즘 이 주식 안 사면 바보래.", "이익은 +9% 늘었는데 주가는 +60% — 가격이 실적에서 이륙하기 시작. PER 47배. '안 사면 바보'라는 말이 돌기 시작한 것 자체가 관찰 대상."], ["소문: 1년 만에 주가가 2배 됐대! 지금이라도 타야지!", "주가 +90%, PER 70배 돌파. 시작부터 재면 이익이 1.6배 늘 때 주가는 4.0배 — 이 회사가 나빠서가 아니라, 값이 문제가 되는 구간."], ["소문: 전문가들도 서로 싸운대. 더 간다 vs 끝났다.", "PER 84배. '10년치 성장을 미리 반영' vs '완벽한 미래를 이미 다 지불했다' — 애널리스트 분열. 대표 인터뷰: \"주가는 제가 어쩔 수 없죠.\" 사업과 가격은 다른 문제다."], ["소문: 폭락했대! 회사가 망하나 봐!", "주가 급락 — 그러나 공장 가동률 92%, 주문 정상. 무너진 것은 '가격'이지 '사업'이 아니다. 이 구분이 공포와 기회를 가른다."], ["소문: 고점에서 반토막도 더 났대.", "고점 대비 -60%, PER 28배 — 이제야 이익과 가격이 만났다. 이익은 폭락장에서도 계속 늘었다. 무너진 건 사업이 아니라 가격이었다."], ["소문: 해외 공장이 돌아가기 시작했대.", "해외 공장 가동 + 신규 고객 2곳 — 실적 회복 국면. 소란이 지나간 자리에 사업만 남았다."], ["소문: 새로운 재료를 만들었다더라.", "신소재 양산 성공 — 이익률 개선. 기술 격차가 다시 벌어지는 중."], ["소문: 결국 최고 실적이래.", "매출 사상 최대. 10년을 돌아보면 — 광풍도 폭락도 지나가고, 남은 것은 실적뿐이다. 문제는 늘 '언제 샀느냐'였다."]], "snack": [["소문: 달콤파이는 그냥 계속 잘 팔린대.", "달콤파이 점유율 1위 유지 — 신제품 없이도 매출 성장. 화려하지 않지만 예측 가능한 회사."], ["소문: 외국에서도 달콤파이를 먹는다더라.", "동남아 수출 +30% — 현지 입맛 개량 버전 히트. 좁은 국내를 넘는 성장 경로 확인."], ["소문: 외국에 회사를 차렸대.", "현지 법인 설립 — 관세 절감 + 현지 생산. 수출에서 '현지 기업'으로 한 단계 진화."], ["소문: 해외에서 버는 돈이 꽤 된대.", "해외 매출 비중 25% 도달. 이제 환율이 실적에 영향을 주는 회사가 됨 — 좋을 때도, 나쁠 때도."], ["소문: 밀가루값이 올라서 힘들다던데.", "원재료(설탕·밀) 가격 상승으로 이익률 소폭 압박 — 가격 인상으로 방어. 브랜드가 강하면 가격을 올려도 손님이 떠나지 않는다."], ["소문: 불황인데 과자는 잘 팔린대.", "판매량 유지 확인 — 3,000미소짜리 과자는 불황에 마지막까지 줄이지 않는 소비. 위기에 강한 사업의 표본."], ["소문: 해외 매출이 30%를 넘었대.", "해외 비중 30% 돌파 — 성장의 축이 국내에서 해외로 이동 중."], ["소문: 신흥국에서 대박이 났다더라.", "신흥국 매출 급성장 — 인구가 늘고 소득이 느는 곳에서 과자 소비도 는다. 국내 인구 감소를 해외가 상쇄."], ["소문: 아시아에서 유명한 브랜드가 됐대.", "브랜드 인지도 조사 아시아 3위 — 브랜드는 광고비를 아껴주는 보이지 않는 자산이다."], ["소문: 이제 외국에서 더 많이 번대.", "해외 매출이 국내 추월 — 10년에 걸친 조용한 성장의 완성. 뉴스에 안 나오는 회사가 나쁜 회사는 아니다."]], "telecom": [["소문: 이 회사는 배당을 꼬박꼬박 준대.", "배당 6% 지급, 18년 연속. 통신비는 경기와 무관하게 걷히는 돈 — 성장 대신 안정과 배당을 파는 회사."], ["소문: 정부가 요금을 내리라고 압박한대.", "요금 인하 압박 — 이익 정체의 원인. 이 회사에 '성장'을 기대하면 실망하고, '현금'을 기대하면 만족한다."], ["소문: 통신망 공사가 거의 끝났대.", "5G 투자 마무리 단계 — 앞으로 큰 지출이 줄어든다. 지출이 줄면 배당 여력은 커진다."], ["소문: 가입자가 안 늘어난대.", "가입자 순증 정체 — 성장은 없다. 대신 해지도 없다. 지루함이 이 회사의 상품이다."], ["소문: 데이터센터 사업을 시작했다더라.", "데이터센터 신사업 개시 — 매출 비중 2%. 아직 작지만 정체된 회사의 유일한 새 이야기."], ["소문: 불황인데 통신사는 괜찮대.", "해지율 변화 없음 — 밥은 굶어도 휴대폰은 끊지 않는다. 배당 유지 공시. 폭락장에서 이 주식이 덜 빠지는 이유."], ["소문: 배당 20년 연속이래.", "20년 연속 배당 달성 — 배당의 역사가 길수록 회사는 그 기록을 깨기 싫어한다. 기록 자체가 약속이 된다."], ["소문: 데이터센터가 조금씩 큰대.", "데이터센터 비중 5% — 완만한 새 성장축. 극적이지 않지만 방향은 위."], ["소문: 배당을 더 늘릴 수도 있대.", "배당성향 상향 검토 발표 — 번 돈에서 주주에게 주는 비율을 늘리겠다는 신호."], ["소문: 주가는 그대로인데 부자가 됐다는 사람이 있대.", "10년 주가 +4%. 그러나 배당 재투자 누적 수익 +70%대 — 주가 차트에는 배당이 안 보인다. 차트만 보는 사람은 이 회사를 평생 오해한다."]], "study": [["소문: 학습지 회원이 자꾸 준대.", "회원 -6% — 신생아 수 통계와 정확히 동행. 이 회사의 문제는 경영이 아니라 '고객이 태어나지 않는 것'이다."], ["소문: 그래도 이익은 잘 지킨다더라.", "비용 절감으로 이익률 방어 — 그러나 매출 자체가 준다. 아끼는 것으로는 성장할 수 없다."], ["소문: 온라인으로 바꾸면 살아나지 않을까?", "온라인 전환 시도 — 대기업 플랫폼 대비 기술·자금 열세. 변신은 말처럼 쉽지 않다."], ["소문: 아기가 역대급으로 적게 태어났대.", "신생아 수 역대 최저 — 6년 뒤 신규 회원 풀이 확정적으로 축소. 이 회사의 미래는 이미 인구 통계에 적혀 있다."], ["소문: 전문가가 '역대급 저평가'라고 했대! PER 5배래!", "'PER 5배 저평가' 리포트 등장. 반론 — 이익이 매년 주는 회사의 PER은 착시다. 내년 이익이 줄면 지금의 '싼 값'은 내년의 '제값'이 된다. 지표는 과거를, 주가는 미래를 본다."], ["소문: 배당은 그대로 준다던데 괜찮은 거 아냐?", "배당 유지 — 단 재원이 이익이 아니라 자산 매각. 곳간을 헐어 나눠주는 배당은 오래가지 못한다."], ["소문: 지점 절반을 닫았대.", "지국 절반 폐쇄 — 축소를 관리하는 단계. 이 산업에서 관리는 생존이지 성장이 아니다."], ["소문: 온라인 학습은 대기업이 다 가져갔대.", "온라인 학습 시장 대기업 3사 과점 확정 — 마지막 탈출구가 닫힘."], ["소문: 회사 건물을 팔았다더라.", "사옥 매각 — 배당 재원 확보. 사업으로 번 돈이 아니라는 점이 핵심."], ["소문: 회원이 10년 전 절반이래.", "회원 수 10년 전의 절반 — '싸다'는 이유만으로 산 투자자의 10년 성적표: -49%. 가치함정의 완성형."]], "rocket": [["소문: 화성에서 광물을 캐온대! 미래 아니야?", "매출 30억 전액이 정부 연구용역 — 상업 매출 0. 로켓 발사 실적 0회. 꿈의 크기와 회사의 실력은 별개의 문제다."], ["소문: 로켓 발사에 성공했다더라!", "소형 무인 시험 발사 성공 — 단 상업 발사와는 기술 격차가 크다. 적자 -150억, 현금은 빠르게 소진 중."], ["소문: 화성 광물 계약이 곧 된대! 지금 사야 해!", "'계약 임박' 발표로 급등 — 그러나 계약 상대도 금액도 비공개. 현금 소진 속도 연 200억, 남은 현금으로 버틸 시간은 2년 남짓."], ["소문: 이번엔 진짜 계약된대!", "두 번째 '계약 임박' 발표 — 여전히 계약 0건. 그리고 조용한 공시 하나: 대표가 자기 주식 3%를 팔았다. 말과 행동이 다를 땐 행동을 믿어라."], ["소문: 주가가 안 오르고 옆으로 긴대. 쉬어가는 거겠지?", "세 번째 '임박' 발표, 계약은 여전히 0건. 대표 지분 매도 누적 11%. 차트 후반의 횡보 — 환호 속에서 누군가 조용히, 대량으로 팔고 있다는 흔적."], ["소문: 회계에 문제가 있다는 얘기가 돈다.", "감사의견 거절 — 회계장부를 믿을 수 없다는 판정. 상장폐지 절차 개시. 보유 주식 가치 0원. 꿈은 무죄지만, 꿈만 파는 회사는 유죄였다."], ["(상장폐지된 회사입니다)", "(상장폐지 — 더 이상 정보가 제공되지 않습니다)"], ["(상장폐지된 회사입니다)", "(상장폐지 — 더 이상 정보가 제공되지 않습니다)"], ["(상장폐지된 회사입니다)", "(상장폐지 — 더 이상 정보가 제공되지 않습니다)"], ["(상장폐지된 회사입니다)", "(상장폐지 — 더 이상 정보가 제공되지 않습니다)"]], "game": [["소문: 몬스터랜드 재밌더라. 이 회사 사자!", "매출의 92%가 게임 하나에서 나온다 — 몬스터랜드가 식으면 회사도 식는다. 게임이 재밌는 것과 회사가 튼튼한 것은 다른 문제."], ["소문: 몬스터랜드가 전 세계에서 대박 났대!", "글로벌 흥행으로 매출 3.5배. 단 모바일 게임의 평균 수명은 3~4년 — 지금이 정점일 가능성을 계산에 넣어야 한다."], ["소문: 요즘 몬스터랜드 하는 애들이 줄었대.", "이용자 -18% — 자연 감소 구간 진입. 흥행 게임의 피할 수 없는 궤도."], ["소문: 몬스터랜드2가 나온대! 무조건 대박이지!", "후속작 기대감 상승 — 단 확인된 사실: 원작 개발자 절반이 퇴사했다. 만든 사람이 없는 후속작이 같은 재미를 낼 수 있을까."], ["소문: 신작이 재미없다고 난리래.", "'몬스터 랜드 2' 흥행 실패 — 핵심 재미 요소 제거 논란. 단일 게임 의존 구조의 붕괴가 숫자로 확인됨: 매출 -60%."], ["소문: 회사가 사람을 줄인대.", "구조조정 — 소규모 팀 재편으로 적자 축소. 생존 모드."], ["소문: 옛날 개발자들이 돌아온다더라.", "퇴사했던 원년 개발진 일부 복귀 — 게임 산업의 자산은 공장이 아니라 사람이다. 조용하지만 중요한 신호."], ["소문: 새 게임이 진짜 재밌대!", "'몬스터 랜드: 리본' 대흥행 — 복귀한 원년 개발진 작품. 매출 2.5배 회복. 사람이 자산이라는 가설의 증명."], ["소문: 이번엔 오래간대.", "후속 콘텐츠 안정 매출 — 한 방이 아니라 운영으로 버는 구조로 개선 중."], ["소문: 이제 게임이 두 개래.", "두 개 게임 축 확보 — 단일 의존 탈피. 10년간 주가는 +35%뿐이지만 롤러코스터의 폭은 -45%~+80%였다. 아는 회사와 편한 회사는 다르다."]]}, "yearCodes": {"2": "4726", "3": "8153", "4": "3947", "5": "6284", "6": "1739", "7": "9462", "8": "5318", "9": "2871", "10": "7594"}};
+const START_CASH = 700000;      // 자본금 70만 미소 (만원=700미소, 1,000만원 상당)
+const TICKETS_PER_YEAR = 2;
+const PIN = "2580";
+const SHORT_COST = 3000, LONG_COST = 10000, GRANT = 20000;
+const FINAL_YEAR = 10;
+const B36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+const HOUSES = [
+  {id:"munger", name:"멍거", sub:"역발상 전략가", icon:"🦉"},
+  {id:"buffett", name:"버핏", sub:"가치의 파수꾼", icon:"🛡️"},
+  {id:"dalio", name:"달리오", sub:"원칙 설계자", icon:"📐"},
+  {id:"kosto", name:"코스톨라니", sub:"시장의 심리학자", icon:"🎭"},
+];
+const PRINCIPLES = {
+  munger:["거꾸로 생각하라 — 망한다면 왜 망할까?","바보 같은 실수를 피하라","여러 분야의 지식을 연결하라"],
+  buffett:["내가 아는 것에만 투자하라","10년 함께할 게 아니면 10분도 함께하지 마라","가격이 아니라 가치를 보라"],
+  dalio:["실패는 분석의 재료다","달걀을 한 바구니에 담지 마라","원칙을 글로 써라"],
+  kosto:["우량한 것을 사서 푹 자라","군중이 몰려가는 곳에 기회는 없다","가격은 사람의 마음이 움직인다"],
+};
+const ROLES = [
+  {id:"lead",  icon:"💼", name:"운용책임자", desc:"매수·매도 주문 담당 (거래 탭)", tabs:["home","trade","set"]},
+  {id:"chart", icon:"📊", name:"차트분석가", desc:"주가 흐름 분석 담당 (차트 탭)", tabs:["home","chart","set"]},
+  {id:"fin",   icon:"📋", name:"재무분석가", desc:"기업 실적 분석 담당 (기업 탭)", tabs:["home","corp","set"]},
+  {id:"info",  icon:"📰", name:"정보분석가", desc:"뉴스·정보 구매 담당 (뉴스·정보 탭)", tabs:["home","news","shop","set"]},
+  {id:"risk",  icon:"🔍", name:"리스크관리자", desc:"공식 반대자 · 운용 마감 권한 (5인 하우스)", tabs:["home","set"]},
+];
+const TABS = [
+  {id:"home", icon:"🏠", label:"홈"},
+  {id:"trade", icon:"🤝", label:"거래"},
+  {id:"chart", icon:"📈", label:"차트"},
+  {id:"corp", icon:"📋", label:"기업"},
+  {id:"news", icon:"📰", label:"뉴스"},
+  {id:"shop", icon:"🔎", label:"정보"},
+  {id:"set", icon:"⚙️", label:"설정"},
+];
+
+// ══════ 상태 (학급=리그 단위로 분리 저장) ══════
+let ST = {houses:{}, teacher:{codes:{}}};
+let SES = null;               // {hid, name, lg} | {teacher:true, lg}
+let LG = null, LGKEY = null;  // 학급 코드 (표시용, 키용)
+let curTab = "home", selStock = {trade:null, chart:null, corp:null};
+let pendingSide = null, pendingHid = null, shopYear = 1;
+
+function lgNorm(s){ return s.trim().replace(/\s+/g,'').toLowerCase(); }
+function storeKey(){ return 'miso3-' + LGKEY; }
+function flashSaved(){
+  const el = document.getElementById('savedchip');
+  if(!el) return;
+  el.classList.add('on');
+  clearTimeout(window._savedT);
+  window._savedT = setTimeout(()=>el.classList.remove('on'), 1400);
+}
+function save(silent){
+  if(!LGKEY) return;
+  const raw = JSON.stringify(ST);
+  let ok = false;
+  try{ localStorage.setItem(storeKey(), raw); ok = true; }catch(e){}
+  try{ if(window.storage) window.storage.set(storeKey(), raw); }catch(e){}
+  // 백업 슬롯: 혹시 주 키가 손상돼도 직전 상태 복구용
+  try{ localStorage.setItem(storeKey()+':bak', raw); }catch(e){}
+  if(ok && !silent) flashSaved();
+}
+async function load(){
+  ST = {houses:{}, teacher:{codes:{}}};
+  if(!LGKEY) return;
+  try{ const r = localStorage.getItem(storeKey()); if(r){ ST = JSON.parse(r); return; } }catch(e){}
+  try{ if(window.storage){ const r = await window.storage.get(storeKey()); if(r && r.value){ ST = JSON.parse(r.value); return; } } }catch(e){}
+  // 주 키 실패 시 백업 슬롯에서 복구 시도
+  try{ const b = localStorage.getItem(storeKey()+':bak'); if(b){ ST = JSON.parse(b); } }catch(e){}
+}
+async function submitLeague(){
+  const v = document.getElementById('lg-input').value.trim();
+  if(v.length < 2){ toast('학급 코드를 2자 이상 입력하세요'); return; }
+  LG = v; LGKEY = lgNorm(v);
+  try{ localStorage.setItem('miso3-cur', LG); }catch(e){}
+  SES = null; saveSes();
+  await load();
+  if(!ST.teacher) ST.teacher = {codes:{}};
+  document.getElementById('landing-sub').textContent = '하우스 리그 거래소 · 🏫 ' + LG;
+  goScr('landing');
+}
+// 연도 코드: 학급 코드에서 자동 생성 (학급마다 다름, 연도 간 예측 불가)
+function yearCode(y){
+  const s = LGKEY + ':year:' + y;
+  let h = 7;
+  for(let i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) % 1000000007; }
+  h = (h * (y*y + 17) + y * 65537) % 1000000007;
+  h = (h * 2654435761) % 1000000007;
+  return String(1000 + (h % 9000));
+}
+function saveSes(){
+  const raw = JSON.stringify(SES);
+  try{ sessionStorage.setItem('miso3-ses', raw); }catch(e){}
+  // 탭을 닫았다 다시 열어도 로그인이 유지되도록 localStorage에도 기록
+  try{ if(SES) localStorage.setItem('miso3-ses-persist', raw); else localStorage.removeItem('miso3-ses-persist'); }catch(e){}
+}
+function loadSes(){
+  try{ const r = sessionStorage.getItem('miso3-ses'); if(r){ SES = JSON.parse(r); return; } }catch(e){}
+  // sessionStorage가 비었으면(탭 종료 후 재접속) localStorage에서 복원
+  try{ const r = localStorage.getItem('miso3-ses-persist'); if(r){ SES = JSON.parse(r); saveSes(); } }catch(e){}
+}
+
+function fmt(n){ return Math.round(n).toLocaleString('ko-KR'); }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='block';
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.style.display='none', 2800);
+}
+function goScr(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById('main').style.display='none';
+  const el = document.getElementById(id);
+  if(el){ el.classList.add('on'); }
+  if(id==='s-house') renderHouseList();
+  if(id==='t-main') renderTeacher();
+}
+function openModal(id){ document.getElementById(id).classList.add('on'); }
+function closeModal(id){ document.getElementById(id).classList.remove('on'); }
+function confirmAsk(title, sub, fn){
+  document.getElementById('mc-title').textContent = title;
+  document.getElementById('mc-sub').textContent = sub;
+  document.getElementById('mc-go').onclick = ()=>{ closeModal('m-confirm'); fn(); };
+  openModal('m-confirm');
+}
+
+// ══════ 가격 ══════
+function priceAt(c, y){ return c.prices[Math.min(y,10)*12]; }
+function isDeadAt(c, y){ return priceAt(c,y) <= 0; }
+function H(){ return SES && SES.hid ? ST.houses[SES.hid] : null; }
+function me(){ const h=H(); if(!h||!SES.name) return null; return h.members.find(m=>m.n===SES.name)||null; }
+function myRole(){ const m=me(); return m ? ROLES.find(r=>r.id===m.r) : null; }
+function closerRole(h){ return h.members.some(m=>m.r==='risk') ? 'risk' : 'lead'; }
+
+// ══════ 학생 접속 흐름 ══════
+let pickedHouse = null;
+function renderHouseList(){
+  const box = document.getElementById('houselist'); box.innerHTML='';
+  HOUSES.forEach(hd=>{
+    const h = ST.houses[hd.id];
+    const b = document.createElement('button');
+    b.className='housecard';
+    b.innerHTML = '<span class="ic">'+hd.icon+'</span><span><div class="hn">'+hd.name+' 하우스</div><div class="hs">'+hd.sub+'</div></span>'
+      + '<span class="cnt">'+(h ? h.members.length+'명 · 제'+h.year+'년' : '아직 비어 있음')+'</span>';
+    b.onclick = ()=>{ pickedHouse = hd.id; document.getElementById('sn-title').textContent = hd.icon+' '+hd.name+' 하우스';
+      document.getElementById('sn-name').value=''; goScr('s-name'); };
+    box.appendChild(b);
+  });
+}
+function submitName(){
+  const nm = document.getElementById('sn-name').value.trim();
+  if(!nm){ toast('이름을 입력하세요'); return; }
+  const h = ST.houses[pickedHouse];
+  if(h){
+    const m = h.members.find(x=>x.n===nm);
+    if(m){ SES = {hid:pickedHouse, name:nm, lg:LGKEY}; saveSes(); enterMain(); toast(m.n+'님, 다시 오셨네요! ('+roleName(m.r)+')'); return; }
+    if(h.members.length>=5){ toast('이 하우스는 정원(5명)이 찼어요. 이름을 다시 확인해 보세요.'); return; }
+  }
+  // 신규 등록 → 역할 선택
+  renderRoleList(nm);
+  goScr('s-role');
+}
+function roleName(rid){ const r=ROLES.find(x=>x.id===rid); return r ? r.icon+' '+r.name : rid; }
+function renderRoleList(nm){
+  const h = ST.houses[pickedHouse];
+  document.getElementById('sr-sub').textContent = nm+'님, 한 번 정한 역할은 바꿀 수 없습니다. 내 역할의 화면만 열 수 있어요 — 다른 정보는 팀원에게 직접 물어봐야 합니다.';
+  const box = document.getElementById('rolelist'); box.innerHTML='';
+  ROLES.forEach(r=>{
+    const taken = h ? h.members.find(m=>m.r===r.id) : null;
+    const b = document.createElement('button');
+    b.innerHTML = '<span class="ri">'+r.icon+'</span><span><div class="rn">'+r.name+'</div><div class="rd">'+r.desc+'</div></span>'
+      + (taken ? '<span class="taken">'+taken.n+'</span>' : '');
+    if(taken) b.disabled = true;
+    else b.onclick = ()=>registerMember(nm, r.id);
+    box.appendChild(b);
+  });
+}
+function registerMember(nm, rid){
+  if(!ST.houses[pickedHouse]){
+    ST.houses[pickedHouse] = {
+      year:1, cash:START_CASH, tickets:TICKETS_PER_YEAR, committed:false,
+      members:[], holdings:{}, trades:[], infos:[], log:[], extra:0
+    };
+  }
+  const h = ST.houses[pickedHouse];
+  if(h.members.find(m=>m.r===rid)){ toast('방금 다른 친구가 이 역할을 선택했어요'); renderRoleList(nm); return; }
+  h.members.push({n:nm, r:rid});
+  save();
+  SES = {hid:pickedHouse, name:nm, lg:LGKEY}; saveSes();
+  enterMain();
+  toast('환영합니다! '+nm+'님은 이제 우리 하우스의 '+roleName(rid)+'입니다');
+}
+function logout(){ SES = null; saveSes(); goScr('landing'); }
+
+// ══════ 교사 접속 ══════
+function teacherLogin(){
+  if(document.getElementById('tl-pin').value.trim() !== PIN){ toast('교사 코드가 올바르지 않습니다'); return; }
+  document.getElementById('tl-pin').value='';
+  SES = {teacher:true, lg:LGKEY}; saveSes(); goScr('t-main');
+}
+
+// ══════ 메인 앱 ══════
+function enterMain(){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById('main').style.display='block';
+  curTab = 'home';
+  buildTabbar();
+  renderAll();
+}
+function allowedTabs(){ const r = myRole(); return r ? r.tabs : ['home','set']; }
+function buildTabbar(){
+  const tb = document.getElementById('tabbar'); tb.innerHTML='';
+  TABS.forEach(t=>{
+    const b = document.createElement('button');
+    b.id = 'tab-'+t.id;
+    const ok = allowedTabs().includes(t.id);
+    b.innerHTML = '<span class="ic">'+(ok?t.icon:'🔒')+'</span>'+t.label;
+    if(!ok) b.classList.add('locked');
+    b.onclick = ()=>gotoTab(t.id);
+    tb.appendChild(b);
+  });
+}
+function ownerOf(tabId){
+  const h = H();
+  const r = ROLES.find(r=>r.id!=='risk' && r.tabs.includes(tabId));
+  if(!r) return null;
+  const m = h.members.find(m=>m.r===r.id);
+  return {role:r, member:m};
+}
+function gotoTab(id){
+  if(!allowedTabs().includes(id)){
+    const o = ownerOf(id);
+    if(o && o.member) toast('🔒 이 화면은 '+o.role.icon+' '+o.role.name+' '+o.member.n+'의 담당이에요. 직접 물어보세요!');
+    else if(o) toast('🔒 이 화면은 '+o.role.icon+' '+o.role.name+' 담당이에요. 아직 아무도 맡지 않았네요.');
+    return;
+  }
+  curTab = id; renderAll();
+}
+function renderAll(){
+  const h = H(); if(!h) return;
+  const hd = HOUSES.find(x=>x.id===SES.hid);
+  document.getElementById('h-team').innerHTML = hd.icon+' '+hd.name+' 하우스<small>MISO EXCHANGE · '+hd.sub+(LG?' · 🏫 '+LG:'')+'</small>';
+  document.getElementById('h-round').textContent = '제'+h.year+'년'+(h.committed?' 마감':'');
+  const m = me(), r = myRole();
+  document.getElementById('h-me').textContent = r.icon+' '+m.n+' · '+r.name;
+  TABS.forEach(t=>{
+    const b = document.getElementById('tab-'+t.id);
+    b.classList.toggle('on', curTab===t.id);
+  });
+  document.querySelectorAll('#main .view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('v-'+curTab).classList.add('on');
+  if(curTab==='home') renderHome();
+  if(curTab==='trade') renderTrade();
+  if(curTab==='chart') renderChart();
+  if(curTab==='corp') renderCorp();
+  if(curTab==='news') renderNews();
+  if(curTab==='shop') renderShop();
+  if(curTab==='set') renderSet();
+}
+
+// ══════ 자산 계산 ══════
+function stockValue(h){
+  let v = 0;
+  for(const sid in h.holdings){
+    const c = DATA.companies.find(c=>c.id===sid);
+    v += h.holdings[sid].q * priceAt(c, h.year);
+  }
+  return v;
+}
+function totalAssets(h){ return h.cash + stockValue(h); }
+
+// ══════ 홈 ══════
+function renderHome(){
+  const h = H();
+  const sv = stockValue(h), tot = totalAssets(h);
+  const ret = (tot/START_CASH - 1) * 100;
+  document.getElementById('a-total').innerHTML = fmt(tot)+' <small>미소</small>';
+  document.getElementById('a-cash').textContent = fmt(h.cash);
+  document.getElementById('a-stock').textContent = fmt(sv);
+  const pnl = tot - START_CASH;
+  const pb = document.getElementById('a-pnlbox');
+  pb.className = 'pnlbox ' + (pnl>0?'pos':pnl<0?'neg':'flat');
+  document.getElementById('a-pnl').textContent = (pnl>0?'▲ +':pnl<0?'▼ ':'')+fmt(pnl)+' 미소';
+  document.getElementById('a-ret').textContent = '수익률 '+(ret>=0?'+':'')+ret.toFixed(2)+'%';
+  document.getElementById('a-ticket').textContent = h.tickets+'장';
+  document.getElementById('a-extra').textContent = fmt(h.extra||0);
+
+  // 마감 카드
+  const cc = document.getElementById('commitcard');
+  const cr = closerRole(h);
+  const closer = h.members.find(m=>m.r===cr);
+  if(h.year>=FINAL_YEAR && h.committed){
+    if(h.finalRevealed && ST.finalData){
+      cc.innerHTML = renderFinalResult();
+      return;
+    }
+    cc.innerHTML = '<h2>🏁 제10년 운용 종료</h2>'
+      +'<div class="donechip">최종 결산 완료 — 결과 공개 대기중</div>'
+      +'<p class="setnote">10년의 항해가 끝났습니다. 아직 결과는 봉인되어 있어요 — 모든 하우스가 제출한 뒤 <b>선생님이 최종 결과를 함께 공개</b>합니다.</p>'
+      +'<button class="setbtn full" onclick="copyHouseCode()">📤 우리 하우스 최종 성적표 복사 (선생님 제출용)</button>'
+      +'<p class="setnote" style="margin-top:10px">모든 하우스가 제출하면 선생님이 <b>파이널 코드</b>를 공개합니다. 아래에 입력하면 전체 순위와 시상식이 열립니다.</p>'
+      +'<div class="setrow"><input id="finalcode" placeholder="파이널 코드 붙여넣기"><button onclick="revealFinal()">🎊 결과 확인</button></div>';
+    return;
+  }
+  if(!h.committed){
+    const isCloser = me().r===cr;
+    cc.innerHTML = '<h2>📌 제'+h.year+'년 운용 마감</h2>'
+      +'<p class="setnote">올해의 매수·매도 결정을 모두 끝냈다면 운용을 마감하세요. 마감하면 결산코드가 만들어지고, 더 이상 거래할 수 없습니다. 마감 권한: '+roleName(cr)+(closer?' ('+closer.n+')':'')+'</p>'
+      +(isCloser
+        ? '<button class="commitbtn" onclick="commitYear()">🔒 올해 운용 마감하기</button>'
+        : '<button class="commitbtn" disabled>마감은 '+(closer?closer.n:roleName(cr))+'만 할 수 있어요</button>');
+  }else{
+    cc.innerHTML = '<h2>📌 제'+h.year+'년 마감 완료</h2>'
+      +'<div class="donechip">✓ 결산코드(8자)를 선생님께 불러주세요</div>'
+      +'<div class="codebox" style="font-size:22px;letter-spacing:.12em">'+groupCode(makeCode(SES.hid))+'</div>'
+      +'<button class="setbtn full" onclick="copyHouseCode()">📤 하우스코드 복사 (거래 근거 제출용)</button>'
+      +'<p class="setnote">복사한 하우스코드는 학급 게시판(패들렛 등)에 붙여 선생님께 제출 — 우리 하우스의 거래 근거가 선생님 화면에 표시됩니다. 모든 하우스가 제출하면 선생님이 <b>다음 연도 코드</b>를 공개해요.</p>'
+      +'<div class="setrow"><input id="yearpin" inputmode="numeric" placeholder="다음 연도 코드"><button onclick="tryAdvance()">제'+(h.year+1)+'년 시작</button></div>';
+  }
+
+  // 보유 종목
+  const hb = document.getElementById('holdings'); hb.innerHTML='';
+  const sids = Object.keys(h.holdings);
+  if(!sids.length){ hb.innerHTML = '<div class="empty">아직 보유 종목이 없습니다</div>'; }
+  sids.forEach(sid=>{
+    const c = DATA.companies.find(c=>c.id===sid);
+    const pos = h.holdings[sid];
+    const p = priceAt(c, h.year);
+    const val = pos.q * p;
+    const r = (p/pos.a - 1) * 100;
+    const pl = val - pos.a*pos.q;
+    const d = document.createElement('div'); d.className='hrow';
+    d.innerHTML = '<span class="nm">'+c.name+'<small>'+pos.q+'주 · 평단 '+fmt(pos.a)+'</small></span>'
+      +'<span class="val"><div class="v1">'+fmt(val)+'</div><div class="v2 '+(r>=0?'pos':'neg')+'">'+(pl>=0?'+':'')+fmt(pl)+' ('+(r>=0?'+':'')+r.toFixed(1)+'%)</div></span>';
+    hb.appendChild(d);
+  });
+
+  // 원칙
+  document.getElementById('princbox').innerHTML =
+    PRINCIPLES[SES.hid].map((p,i)=>'<div class="princp">'+(i+1)+'. '+p+'</div>').join('');
+
+  // 거래일지
+  const tl = document.getElementById('tradelog');
+  if(!h.trades.length && !(h.log||[]).length){ tl.innerHTML = '<div class="empty">아직 거래가 없습니다</div>'; return; }
+  const items = [];
+  (h.log||[]).forEach(l=>items.push({y:l.y, html:'<div class="lh"><span>제'+l.y+'년</span><span>시스템</span></div><div class="lb">'+l.t+'</div>'}));
+  h.trades.forEach(t=>{
+    const c = DATA.companies.find(c=>c.id===t.sid);
+    items.push({y:t.y, html:'<div class="lh"><span>제'+t.y+'년</span><span>'+t.by+'</span></div>'
+      +'<div class="lb"><b class="'+t.type+'">'+(t.type==='buy'?'매수':'매도')+'</b> '+c.name+' '+t.q+'주 @ '+fmt(t.p)+'미소<br>'
+      +'<span style="color:var(--gold)">원칙'+(t.pi+1)+'</span> '+PRINCIPLES[SES.hid][t.pi]+'<br>“'+t.reason+'”</div>'});
+  });
+  items.sort((a,b)=>b.y-a.y);
+  tl.innerHTML = items.map(i=>'<div class="logitem">'+i.html+'</div>').join('');
+}
+
+// ══════ 마감 · 연도 진행 ══════
+function commitYear(){
+  const h = H();
+  confirmAsk('제'+h.year+'년 운용을 마감할까요?', '마감하면 올해는 더 이상 거래할 수 없습니다. 남은 티켓 '+h.tickets+'장은 사라져요.', ()=>{
+    h.committed = true; save(); renderAll(); toast('제'+h.year+'년 마감! 결산코드를 선생님께 제출하세요.');
+  });
+}
+function tryAdvance(){
+  const h = H();
+  const v = document.getElementById('yearpin').value.trim();
+  const ny = h.year + 1;
+  if(yearCode(ny) !== v){ toast('연도 코드가 올바르지 않아요. 선생님이 공개한 코드를 확인하세요.'); return; }
+  advance(h, ny); save(); renderAll();
+}
+function advance(h, ny){
+  let divPay = 0;
+  for(const sid in h.holdings){
+    const c = DATA.companies.find(c=>c.id===sid);
+    const p = priceAt(c, h.year);
+    if(c.div>0 && p>0) divPay += Math.round(h.holdings[sid].q * p * c.div/100);
+  }
+  if(divPay>0){ h.cash += divPay; h.extra = (h.extra||0)+divPay;
+    h.log.push({y:h.year, t:'💰 배당 지급: +'+fmt(divPay)+'미소 (보유 종목 연말 평가액 기준)'}); }
+  h.cash += GRANT; h.extra = (h.extra||0)+GRANT;
+  h.log.push({y:ny, t:'🔬 연구지원금 지급: +'+fmt(GRANT)+'미소'});
+  h.year = ny; h.tickets = TICKETS_PER_YEAR; h.committed = false;
+  // 상장폐지 처리
+  if(ny>=6 && h.holdings['rocket']){
+    const q = h.holdings['rocket'].q;
+    delete h.holdings['rocket'];
+    h.log.push({y:ny, t:'💥 우주로켓 상장폐지 — 보유 '+q+'주의 가치가 0원이 되었습니다. 회계장부를 믿을 수 없는 회사의 최후입니다.'});
+    setTimeout(()=>toast('💥 우주로켓이 상장폐지되었습니다. 보유 주식은 휴지조각이 되었어요.'), 400);
+  }
+  toast('🎉 제'+ny+'년이 시작되었습니다!'+(divPay>0?' 배당 +'+fmt(divPay):'')+' · 지원금 +'+fmt(GRANT));
+}
+
+// ══════ 최종 결과 (파이널 코드 잠금 해제 후) ══════
+function revealFinal(){
+  const raw = document.getElementById('finalcode').value.trim();
+  const fd = parseFinal(raw);
+  if(!fd){ toast('파이널 코드가 올바르지 않습니다. 선생님이 공개한 코드 전체를 붙여넣었는지 확인하세요.'); return; }
+  const h = H();
+  ST.finalData = fd;
+  h.finalRevealed = true;
+  save(); renderAll();
+  toast('🎊 10년의 결과가 공개됩니다!');
+}
+function renderFinalResult(){
+  const fd = ST.finalData;
+  const myHid = SES.hid;
+  // 순위 계산 (최종 총자산 기준)
+  const rows = fd.houses.slice().sort((a,b)=>b.tot-a.tot);
+  const myRank = rows.findIndex(r=>r.hid===myHid) + 1;
+  const congrats = {
+    1:'🏆 축하합니다! 우리 반 최고의 운용사!',
+    2:'🎉 축하합니다! 값진 2위입니다!',
+    3:'🎉 축하합니다! 당당한 3위입니다!',
+    4:'👏 축하합니다! 끝까지 완주했습니다!'
+  };
+  let html = '<h2>🏁 제10년 최종 결산 — 운용보고회</h2>';
+  // 내 하우스 시상 카드만 (다른 하우스는 아래 순위·비교표로)
+  const mine = rows.find(r=>r.hid===myHid);
+  const myR = rows.findIndex(r=>r.hid===myHid)+1;
+  html += awardCard(mine, myR, congrats, true);
+  // 전체 순위 요약
+  html += '<div class="card" style="margin-top:11px"><h2>🏆 최종 순위</h2>';
+  const medal=['🥇','🥈','🥉','4위'];
+  rows.forEach((r,i)=>{
+    const hd = HOUSES.find(x=>x.id===r.hid);
+    const pnl = r.tot - START_CASH, ret = (r.tot/START_CASH-1)*100;
+    html += '<div class="hrow'+(r.hid===myHid?'" style="background:#FBF4E4;border-radius:8px':'')+'">'
+      +'<span class="nm">'+medal[i]+' '+hd.icon+' '+hd.name+(r.hid===myHid?' <small style="color:var(--gold)">← 우리 하우스</small>':'')+'</span>'
+      +'<span class="val"><div class="v1">'+fmt(r.tot)+'</div><div class="v2 '+(pnl>=0?'pos':'neg')+'">'+(pnl>=0?'+':'')+fmt(pnl)+' ('+(ret>=0?'+':'')+ret.toFixed(1)+'%)</div></span></div>';
+  });
+  html += '</div>';
+  // 종목 보유 비교표
+  html += '<div class="card"><h2>📊 하우스별 최종 포트폴리오 비교</h2><div class="cmpscroll">'+comparisonTable(rows, myHid)+'</div>'
+    +'<p class="setnote" style="margin-top:7px">같은 10년, 같은 시장 — 그런데 결과가 다른 이유는 <b>무엇을, 언제, 왜 샀는가</b>에 있습니다. 다른 하우스의 선택과 우리를 비교해 보세요.</p></div>';
+  return html;
+}
+function awardCard(r, rank, congrats, isMine){
+  const hd = HOUSES.find(x=>x.id===r.hid);
+  const pnl = r.tot - START_CASH, ret = (r.tot/START_CASH-1)*100;
+  return '<div class="award g'+rank+'">'
+    +(isMine?'<span class="ismine">우리 하우스</span>':'')
+    +'<div class="wreath">🌿 ★ 🌿</div>'
+    +'<div class="rank">'+rank+'위</div>'
+    +'<div class="congrats">'+congrats[rank]+'</div>'
+    +'<div class="hname">'+hd.icon+' '+hd.name+' 하우스</div>'
+    +'<div class="hsub">'+hd.sub+'</div>'
+    +'<div class="stat">'
+    +'<div class="s"><div class="v">'+fmt(r.tot)+'</div><div class="l">최종 자산(미소)</div></div>'
+    +'<div class="s"><div class="v '+(pnl>=0?'up':'dn')+'">'+(pnl>=0?'+':'')+fmt(pnl)+'</div><div class="l">수익금</div></div>'
+    +'<div class="s"><div class="v '+(ret>=0?'up':'dn')+'">'+(ret>=0?'+':'')+ret.toFixed(1)+'%</div><div class="l">수익률</div></div>'
+    +'</div><div class="stars">★ ★ ★ ★ ★</div></div>';
+}
+function comparisonTable(rows, myHid){
+  // 전체 하우스가 하나라도 보유한 종목 집합
+  const sidset = [];
+  rows.forEach(r=>Object.keys(r.holdings).forEach(sid=>{ if(!sidset.includes(sid)) sidset.push(sid); }));
+  sidset.sort((a,b)=>DATA.companies.findIndex(c=>c.id===a)-DATA.companies.findIndex(c=>c.id===b));
+  let t = '<table class="cmptbl"><tr><th>종목</th>';
+  rows.forEach(r=>{ const hd=HOUSES.find(x=>x.id===r.hid); t += '<th class="hh'+(r.hid===myHid?' l':'')+'">'+hd.icon+'<br>'+hd.name+'</th>'; });
+  t += '</tr>';
+  sidset.forEach(sid=>{
+    const c = DATA.companies.find(c=>c.id===sid);
+    const pFinal = priceAt(c, 10);
+    t += '<tr'+(false?'':'')+'><td class="l">'+c.name+'</td>';
+    rows.forEach(r=>{
+      const pos = r.holdings[sid];
+      if(!pos){ t += '<td'+(r.hid===myHid?' class="mine"':'')+' style="color:#C6CAD2">·</td>'; return; }
+      const ret = pos.a>0 ? (pFinal/pos.a-1)*100 : (pFinal>0?0:-100);
+      t += '<td'+(r.hid===myHid?' class="mine"':'')+'><b>'+pos.q+'주</b><br><span style="font-size:9px;color:var(--soft)">평단 '+fmt(pos.a)+'</span><br><span class="'+(ret>=0?'up':'dn')+'">'+(ret>=0?'+':'')+ret.toFixed(0)+'%</span></td>';
+    });
+    t += '</tr>';
+  });
+  // 현금·총자산 행
+  t += '<tr><td class="l">현금</td>';
+  rows.forEach(r=>{ t += '<td'+(r.hid===myHid?' class="mine"':'')+'>'+fmt(r.cash)+'</td>'; });
+  t += '</tr><tr style="font-weight:700"><td class="l">총자산</td>';
+  rows.forEach(r=>{ t += '<td'+(r.hid===myHid?' class="mine"':'')+'>'+fmt(r.tot)+'</td>'; });
+  t += '</tr></table>';
+  return t;
+}
+
+// ══════ 종목 그리드 공통 ══════
+function stockGrid(boxId, key, onSel){
+  const h = H();
+  const box = document.getElementById(boxId); box.innerHTML='';
+  DATA.companies.forEach(c=>{
+    const p = priceAt(c, h.year);
+    const dead = p<=0;
+    const b = document.createElement('button');
+    if(dead) b.classList.add('dead');
+    if(selStock[key]===c.id) b.classList.add('sel');
+    b.innerHTML = c.name+'<small>'+(dead?'상장폐지':fmt(p)+'미소')+'</small>';
+    b.onclick = ()=>{ selStock[key]=c.id; onSel(); };
+    box.appendChild(b);
+  });
+}
+
+// ══════ 거래 ══════
+function renderTrade(){
+  stockGrid('tr-stocks','trade',renderTrade);
+  const h = H(), sid = selStock.trade;
+  const panel = document.getElementById('tr-panel');
+  if(!sid){ panel.style.display='none'; return; }
+  panel.style.display='block';
+  const c = DATA.companies.find(c=>c.id===sid);
+  const p = priceAt(c, h.year);
+  document.getElementById('tr-name').textContent = c.name;
+  document.getElementById('tr-price').textContent = p>0 ? fmt(p)+' 미소' : '상장폐지';
+  const pos = h.holdings[sid];
+  document.getElementById('tr-my').innerHTML = pos
+    ? '<span>보유 <b>'+pos.q+'주</b></span><span>평단가 <b>'+fmt(pos.a)+'</b></span><span>수익률 <b class="'+(p>=pos.a?'pos':'neg')+'">'+((p/pos.a-1)*100).toFixed(1)+'%</b></span>'
+    : '<span>보유 없음</span><span>현금 <b>'+fmt(h.cash)+'미소</b></span>';
+  updEst();
+  const dis = h.committed || h.tickets<=0 || p<=0;
+  document.getElementById('btn-buy').disabled = dis;
+  document.getElementById('btn-sell').disabled = dis || !pos;
+  document.getElementById('tr-ticket').innerHTML = h.committed
+    ? '올해 운용이 마감되었습니다'
+    : '남은 거래 티켓 <b>'+h.tickets+'장</b> — 1년에 '+TICKETS_PER_YEAR+'번뿐입니다. 신중하게.';
+}
+function chgQty(d){
+  const el = document.getElementById('tr-qty');
+  el.value = Math.max(0, (parseInt(el.value)||0) + d);
+  updEst();
+}
+function updEst(){
+  const h = H(), sid = selStock.trade; if(!sid) return;
+  const c = DATA.companies.find(c=>c.id===sid);
+  const q = parseInt(document.getElementById('tr-qty').value)||0;
+  document.getElementById('tr-est').textContent = fmt(q * priceAt(c,h.year)) + ' 미소';
+}
+function openReason(side){
+  const h = H(), sid = selStock.trade;
+  const c = DATA.companies.find(c=>c.id===sid);
+  const q = parseInt(document.getElementById('tr-qty').value)||0;
+  const p = priceAt(c, h.year);
+  if(q<=0){ toast('수량을 입력하세요'); return; }
+  if(side==='buy' && q*p > h.cash){ toast('현금이 부족해요 (보유 '+fmt(h.cash)+'미소)'); return; }
+  if(side==='sell' && (!h.holdings[sid] || h.holdings[sid].q < q)){ toast('보유 수량보다 많이 팔 수 없어요'); return; }
+  pendingSide = side;
+  document.getElementById('mr-title').textContent = (side==='buy'?'매수':'매도')+' 근거 카드 — '+c.name+' '+q+'주';
+  document.getElementById('mr-principle').innerHTML =
+    PRINCIPLES[SES.hid].map((pr,i)=>'<option value="'+i+'">원칙'+(i+1)+'. '+pr+'</option>').join('');
+  document.getElementById('mr-text').value='';
+  openModal('m-reason');
+}
+function confirmTrade(){
+  const reason = document.getElementById('mr-text').value.trim();
+  if(reason.length<5){ toast('근거를 5자 이상 쓰세요. 근거 없는 거래는 접수되지 않습니다.'); return; }
+  const h = H(), sid = selStock.trade;
+  const c = DATA.companies.find(c=>c.id===sid);
+  const q = parseInt(document.getElementById('tr-qty').value)||0;
+  const p = priceAt(c, h.year);
+  const pi = parseInt(document.getElementById('mr-principle').value)||0;
+  if(pendingSide==='buy'){
+    h.cash -= q*p;
+    const pos = h.holdings[sid];
+    if(pos){ pos.a = (pos.a*pos.q + p*q)/(pos.q+q); pos.q += q; }
+    else h.holdings[sid] = {q:q, a:p};
+  }else{
+    h.cash += q*p;
+    const pos = h.holdings[sid];
+    pos.q -= q;
+    if(pos.q<=0) delete h.holdings[sid];
+  }
+  h.tickets--;
+  h.trades.push({y:h.year, type:pendingSide, sid, q, p, pi, reason, by:me().n});
+  save(); closeModal('m-reason');
+  document.getElementById('tr-qty').value=0;
+  toast((pendingSide==='buy'?'매수':'매도')+' 체결! 거래 일지에 기록되었습니다. (남은 티켓 '+h.tickets+'장)');
+  renderAll();
+}
+
+// ══════ 차트 ══════
+function renderChart(){
+  stockGrid('ch-stocks','chart',renderChart);
+  const h = H(), sid = selStock.chart;
+  const panel = document.getElementById('ch-panel');
+  if(!sid){ panel.style.display='none'; return; }
+  panel.style.display='block';
+  const c = DATA.companies.find(c=>c.id===sid);
+  const p = priceAt(c, h.year);
+  document.getElementById('ch-name').textContent = c.name;
+  document.getElementById('ch-price').textContent = p>0 ? fmt(p)+' 미소' : '상장폐지';
+  const n = h.year*12;
+  const seg = c.prices.slice(0, n+1);
+  document.getElementById('ch-svg').innerHTML = chartSVG(seg, h.year);
+  const valid = seg.filter(x=>x>0);
+  document.getElementById('ch-range').textContent = '최저 '+fmt(Math.min.apply(null,valid))+' · 최고 '+fmt(Math.max.apply(null,valid));
+  document.getElementById('ch-note').textContent = '제1년~제'+h.year+'년 · 월별';
+  let read = document.getElementById('ch-read');
+  if(!read){
+    read = document.createElement('div'); read.className='chartread'; read.id='ch-read';
+    document.getElementById('ch-panel').querySelector('.chartsvgbox').appendChild(read);
+  }
+  read.textContent = '👆 차트를 손가락으로 짚으면 그 달의 값이 보여요';
+  attachCrosshair(seg);
+}
+function attachCrosshair(prices){
+  const box = document.getElementById('ch-svg');
+  const svg = box.querySelector('svg');
+  const N = prices.length-1;
+  const move = (ev)=>{
+    const rect = svg.getBoundingClientRect();
+    const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+    const xr = cx / rect.width * CHW;
+    let i = Math.round((xr - CHpadL) / (CHW - CHpadL - CHpadR) * N);
+    i = Math.max(0, Math.min(N, i));
+    const p = prices[i];
+    const line = svg.querySelector('#cxline'), dot = svg.querySelector('#cxdot');
+    if(p<=0){ if(line){line.style.display='none';dot.style.display='none';}
+      document.getElementById('ch-read').textContent = ptLabel(i)+' · 상장폐지 (0원)'; return; }
+    const x = CHX(i, N), y = CHY(p);
+    if(line){ line.setAttribute('x1',x); line.setAttribute('x2',x); line.style.display='block'; }
+    if(dot){ dot.setAttribute('cx',x); dot.setAttribute('cy',y); dot.style.display='block'; }
+    const base = prices[0];
+    const chg = (p/base-1)*100;
+    document.getElementById('ch-read').textContent =
+      ptLabel(i)+' · '+fmt(p)+'미소 ('+(chg>=0?'+':'')+chg.toFixed(1)+'% 시작 대비)';
+    if(ev.cancelable) ev.preventDefault();
+  };
+  box.onpointerdown = move; box.onpointermove = (e)=>{ if(e.buttons>0||e.pointerType==='touch') move(e); };
+  box.ontouchstart = move; box.ontouchmove = move;
+}
+function ptLabel(i){
+  if(i===0) return '상장 시작';
+  const y = Math.floor((i-1)/12)+1, m = ((i-1)%12)+1;
+  return '제'+y+'년 '+m+'월';
+}
+let CHW=400, CHpadL=44, CHpadR=8, CHX=null, CHY=null;
+function chartSVG(prices, years){
+  const W=400, Ht=200, padL=44, padR=8, padT=10, padB=22;
+  const valid = prices.filter(p=>p>0);
+  const mx = Math.max.apply(null,valid), mn = Math.min.apply(null,valid);
+  const top = mx*1.06, bot = Math.max(0, mn*0.88);
+  const N = prices.length-1;
+  const X = i => padL + (W-padL-padR)*i/Math.max(N,1);
+  const Y = p => padT + (Ht-padT-padB)*(1-(p-bot)/(top-bot||1));
+  CHW=W; CHpadL=padL; CHpadR=padR;
+  CHX = (i,n)=> padL + (W-padL-padR)*i/Math.max(n,1);
+  CHY = Y;
+  let s = '<svg viewBox="0 0 '+W+' '+Ht+'">';
+  for(let y=0;y<=years;y++){
+    const x = X(y*12);
+    s += '<line x1="'+x+'" y1="'+padT+'" x2="'+x+'" y2="'+(Ht-padB)+'" stroke="#EDEFF2" stroke-width="1"/>';
+    if(y<years) s += '<text x="'+X(y*12+6)+'" y="'+(Ht-7)+'" font-family="IBM Plex Mono" font-size="8.5" fill="#69707D" text-anchor="middle">'+(y+1)+'년</text>';
+  }
+  [bot,(bot+top)/2,top].forEach(v=>{
+    s += '<text x="'+(padL-4)+'" y="'+(Y(v)+3)+'" font-family="IBM Plex Mono" font-size="8" fill="#69707D" text-anchor="end">'+fmt(v)+'</text>';
+    s += '<line x1="'+padL+'" y1="'+Y(v)+'" x2="'+(W-padR)+'" y2="'+Y(v)+'" stroke="#F2F3F5"/>';
+  });
+  let pts=[], deadAt=-1;
+  for(let i=0;i<prices.length;i++){
+    if(prices[i]<=0){ deadAt=i; break; }
+    pts.push(X(i).toFixed(1)+','+Y(prices[i]).toFixed(1));
+  }
+  s += '<polyline points="'+pts.join(' ')+'" fill="none" stroke="#E5352F" stroke-width="1.8"/>';
+  // 최고·최저 값 표시
+  const iMax = prices.indexOf(mx), iMin = prices.indexOf(mn);
+  if(iMax>=0 && prices[iMax]>0){
+    const x=X(iMax), anch = x>W-70?'end':(x<padL+30?'start':'middle');
+    s += '<circle cx="'+x+'" cy="'+Y(mx)+'" r="2.5" fill="#E5352F"/>';
+    s += '<text x="'+x+'" y="'+Math.max(Y(mx)-5,9)+'" font-family="IBM Plex Mono" font-size="8.5" font-weight="600" fill="#E5352F" text-anchor="'+anch+'">'+fmt(mx)+'</text>';
+  }
+  if(iMin>=0 && iMin!==iMax){
+    const x=X(iMin), anch = x>W-70?'end':(x<padL+30?'start':'middle');
+    s += '<circle cx="'+x+'" cy="'+Y(mn)+'" r="2.5" fill="#2E6FA3"/>';
+    s += '<text x="'+x+'" y="'+Math.min(Y(mn)+11,Ht-padB-2)+'" font-family="IBM Plex Mono" font-size="8.5" font-weight="600" fill="#2E6FA3" text-anchor="'+anch+'">'+fmt(mn)+'</text>';
+  }
+  // 크로스헤어 (터치용)
+  s += '<line id="cxline" x1="0" y1="'+padT+'" x2="0" y2="'+(Ht-padB)+'" stroke="#1A2333" stroke-width="1" stroke-dasharray="3 3" style="display:none"/>';
+  s += '<circle id="cxdot" r="3.5" fill="#1A2333" style="display:none"/>';
+  if(deadAt>0){
+    const x=X(deadAt-1), y=Y(prices[deadAt-1]);
+    s += '<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(Ht-padB)+'" stroke="#E5352F" stroke-width="1.5" stroke-dasharray="4 3"/>';
+    s += '<text x="'+Math.min(x+4,W-90)+'" y="'+((y+Ht-padB)/2)+'" font-family="IBM Plex Mono" font-size="9" font-weight="600" fill="#E5352F">상장폐지 (0원)</text>';
+  }
+  return s+'</svg>';
+}
+
+// ══════ 기업 ══════
+function renderCorp(){
+  stockGrid('co-stocks','corp',renderCorp);
+  const h = H(), sid = selStock.corp;
+  const panel = document.getElementById('co-panel');
+  if(!sid){ panel.style.display='none'; return; }
+  panel.style.display='block';
+  const c = DATA.companies.find(c=>c.id===sid);
+  document.getElementById('co-name').textContent = c.name;
+  document.getElementById('co-sector').textContent = c.sector;
+  document.getElementById('co-intro').textContent = c.intro;
+  document.getElementById('co-div').innerHTML = (c.div>0 ? '💰 배당 연 '+c.div+'% (연말 자동 지급)' : '무배당')
+    + ' &nbsp;·&nbsp; 발행 주식 '+c.shares+'억 주';
+  const Y = h.year;
+  let t = '<tr><th></th>'; for(let y=1;y<=Y;y++) t += '<th>'+y+'년</th>'; t += '</tr>';
+  const row = (name, arr, unit)=>{
+    let r = '<tr><td class="rn">'+name+'</td>';
+    for(let y=0;y<Y;y++){
+      const v = arr[y];
+      r += v==null ? '<td>—</td>' : '<td'+(v<0?' class="negv"':'')+'>'+fmt(v)+(unit||'')+'</td>';
+    }
+    return r+'</tr>';
+  };
+  const ratioRow = (name, arr, unit, dec)=>{
+    let r = '<tr><td class="rn">'+name+'</td>';
+    for(let y=0;y<Y;y++){
+      const v = arr[y];
+      if(v==='CI') r += '<td class="negv">잠식</td>';
+      else if(v==null) r += priceAt(c,y+1)>0 ? '<td class="negv">적자</td>' : '<td>—</td>';
+      else r += '<td'+(v<0?' class="negv"':'')+'>'+v.toFixed(dec)+(unit||'')+'</td>';
+    }
+    return r+'</tr>';
+  };
+  const yearEnd = []; for(let y=1;y<=Y;y++){ const p=priceAt(c,y); yearEnd.push(p>0?p:null); }
+  t += row('연말 주가', yearEnd);
+  t += row('매출', c.rev.slice(0,Y));
+  t += row('영업이익', c.op.slice(0,Y));
+  t += row('순이익', c.ni.slice(0,Y));
+  t += row('자기자본', c.equity.slice(0,Y));
+  t += row('부채비율', c.debt.slice(0,Y), '%');
+  t += ratioRow('PER (배)', c.per.slice(0,Y), '', 1);
+  t += ratioRow('PBR (배)', c.pbr.slice(0,Y), '', 2);
+  t += ratioRow('ROE (%)', c.roe.slice(0,Y), '', 1);
+  document.getElementById('co-tbl').innerHTML = t;
+}
+
+// ══════ 뉴스 ══════
+function renderNews(){
+  const h = H();
+  const box = document.getElementById('newsfeed'); box.innerHTML='';
+  for(let y=h.year; y>=1; y--){
+    let html = '<div class="card yearblock"><div class="yh">📅 제'+y+'년</div>';
+    html += '<div class="newsline macro"><span class="tag">시장</span><span>'+DATA.macro[y-1].split(' — ')[1]+'</span></div>';
+    DATA.companies.forEach(c=>{
+      const n = c.news[y-1];
+      if(n) html += '<div class="newsline"><span class="tag">'+c.name+'</span><span>'+n+'</span></div>';
+    });
+    box.innerHTML += html + '</div>';
+  }
+}
+
+// ══════ 정보상점 ══════
+function renderShop(){
+  const h = H();
+  if(shopYear > h.year) shopYear = h.year;
+  const yc = document.getElementById('shop-years'); yc.innerHTML='';
+  for(let y=1;y<=h.year;y++){
+    const b = document.createElement('button');
+    b.textContent = '제'+y+'년';
+    if(y===shopYear) b.classList.add('on');
+    b.onclick = ()=>{ shopYear=y; renderShop(); };
+    yc.appendChild(b);
+  }
+  const list = document.getElementById('shoplist'); list.innerHTML='';
+  DATA.companies.forEach(c=>{
+    const info = DATA.infos[c.id][shopYear-1];
+    const delisted = c.id==='rocket' && shopYear>=7;
+    const kS = c.id+'-'+shopYear+'-s', kL = c.id+'-'+shopYear+'-l';
+    const hasS = h.infos.includes(kS), hasL = h.infos.includes(kL);
+    let html = '<div class="infoitem'+(delisted?'" style="opacity:.5':'')+'"><div class="ih"><span class="it">'+c.name+' · 제'+shopYear+'년</span><span class="cost">소문 '+fmt(SHORT_COST)+' / 리포트 '+fmt(LONG_COST)+'</span></div>';
+    if(delisted){ html += '<div class="body">상장폐지 — 정보가 제공되지 않습니다</div></div>'; list.innerHTML += html; return; }
+    if(hasS) html += '<div class="body">💬 <b>소문</b> — '+info[0]+'</div>';
+    if(hasL) html += '<div class="body">📑 <b>애널리스트 리포트</b> — '+info[1]+'</div>';
+    if(!hasS || !hasL){
+      html += '<div class="buyrow">'
+        +(!hasS ? '<button onclick="buyInfo(\''+c.id+'\','+shopYear+',\'s\')">💬 소문 사기</button>' : '<span></span>')
+        +(!hasL ? '<button onclick="buyInfo(\''+c.id+'\','+shopYear+',\'l\')">📑 리포트 사기</button>' : '<span></span>')
+        +'</div>';
+    }
+    list.innerHTML += html + '</div>';
+  });
+}
+function buyInfo(sid, y, kind){
+  const h = H();
+  const cost = kind==='s' ? SHORT_COST : LONG_COST;
+  const c = DATA.companies.find(c=>c.id===sid);
+  if(h.cash < cost){ toast('현금이 부족해요 (보유 '+fmt(h.cash)+'미소)'); return; }
+  confirmAsk((kind==='s'?'💬 소문':'📑 애널리스트 리포트')+' 구매', c.name+' 제'+y+'년 정보를 '+fmt(cost)+'미소에 구매합니다. 구매한 정보는 팀 계정에 영구 보관돼요.', ()=>{
+    h.cash -= cost;
+    h.infos.push(sid+'-'+y+'-'+(kind==='s'?'s':'l'));
+    h.log.push({y:h.year, t:'🔎 정보 구매: '+c.name+' 제'+y+'년 '+(kind==='s'?'소문':'리포트')+' (-'+fmt(cost)+'미소)'});
+    save(); renderShop(); renderAll();
+    toast('구매 완료! 정보는 팀의 자산입니다 — 팀원에게 브리핑하세요.');
+  });
+}
+
+// ══════ 설정 ══════
+function renderSet(){
+  const h = H();
+  document.getElementById('memberlist').innerHTML =
+    h.members.map(m=>'<div style="padding:5px 0;border-bottom:1px dashed var(--line)">'+roleName(m.r)+' — <b>'+m.n+'</b>'+(m.n===SES.name?' (나)':'')+'</div>').join('')
+    + '<div style="padding-top:8px;color:var(--soft);font-size:11px">제'+h.year+'년 · 거래 '+h.trades.length+'건 · 정보 '+h.infos.length+'건 구매</div>';
+}
+function exportCode(){
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(ST))));
+  const ta = document.createElement('textarea');
+  ta.value = code; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('저장코드가 복사되었습니다. 안전한 곳에 붙여넣어 두세요!'); }
+  catch(e){ prompt('아래 코드를 복사하세요', code); }
+  document.body.removeChild(ta);
+}
+function importCode(){
+  const c = document.getElementById('importcode').value.trim();
+  if(!c) return;
+  try{ ST = JSON.parse(decodeURIComponent(escape(atob(c)))); save(); renderAll(); toast('불러오기 완료!'); }
+  catch(e){ toast('코드가 올바르지 않습니다'); }
+}
+function restoreHouse(){
+  const raw = document.getElementById('hrestore').value.trim();
+  if(!raw) return;
+  try{
+    const p = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if(!p || p.v!==2 || !p.hid || !p.h || !HOUSES.find(x=>x.id===p.hid)) throw 0;
+    const hd = HOUSES.find(x=>x.id===p.hid);
+    confirmAsk(hd.name+' 하우스를 복원할까요?', '제'+p.h.year+'년 시점의 자료로 복원됩니다. 이 태블릿의 기존 '+hd.name+' 하우스 자료는 대체돼요.', ()=>{
+      ST.houses[p.hid] = p.h; save();
+      document.getElementById('hrestore').value='';
+      toast(hd.name+' 하우스 복원 완료! (제'+p.h.year+'년)');
+      renderAll();
+    });
+  }catch(e){ toast('하우스코드가 올바르지 않습니다. 전체가 복사됐는지 확인하세요.'); }
+}
+function resetAll(){
+  if(document.getElementById('resetpin').value.trim() !== PIN){ toast('교사 코드가 올바르지 않습니다'); return; }
+  confirmAsk('정말 전체 초기화할까요?', '이 태블릿의 모든 하우스 계좌·거래 기록이 삭제됩니다. 되돌릴 수 없어요.', ()=>{
+    ST = {houses:{}, teacher:{codes:{}}}; save(); SES=null; saveSes(); goScr('landing'); toast('초기화되었습니다');
+  });
+}
+
+// ══════ 결산코드 (8자: H + 하우스 + 연도 + 총자산 + 검증) ══════
+function enc(n, w){
+  n = Math.max(0, Math.round(n));
+  let s = n.toString(36).toUpperCase();
+  if(s.length>w) s = 'Z'.repeat(w);
+  while(s.length<w) s = '0'+s;
+  return s;
+}
+function checksum(s){
+  let sum=0; for(let i=0;i<s.length;i++) sum += s.charCodeAt(i)*(i+1);
+  return B36[sum%36];
+}
+function makeCode(hid){
+  const h = ST.houses[hid];
+  const hi = HOUSES.findIndex(x=>x.id===hid);
+  const body = 'H' + hi + enc(h.year,1) + enc(totalAssets(h)/100,4);
+  return body + checksum(body);
+}
+function groupCode(code){ return code.slice(0,4)+'-'+code.slice(4); }
+function parseCode(raw){
+  const s = raw.toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(s.length!==8 || s[0]!=='H') return null;
+  if(checksum(s.slice(0,7)) !== s[7]) return null;
+  const hi = parseInt(s[1],36);
+  if(isNaN(hi)||hi<0||hi>3) return null;
+  const year = parseInt(s[2],36);
+  const tot = parseInt(s.slice(3,7),36)*100;
+  if(isNaN(year)||isNaN(tot)||year<1||year>10) return null;
+  return {hi, year, tot};
+}
+
+// ══════ 하우스코드 (상세: 복사-붙여넣기 전용) ══════
+function copyHouseCode(){
+  const payload = {v:2, hid:SES.hid, h:H()};
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const ta = document.createElement('textarea');
+  ta.value = code; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('하우스코드 복사 완료! 학급 게시판(패들렛 등)에 붙여넣어 선생님께 제출하세요.'); }
+  catch(e){ prompt('아래 코드를 복사하세요', code); }
+  document.body.removeChild(ta);
+}
+function importHouse(){
+  const raw = document.getElementById('hd-code').value.trim();
+  if(!raw) return;
+  try{
+    const p = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if(!p || p.v!==2 || !p.hid || !p.h || !HOUSES.find(x=>x.id===p.hid)) throw 0;
+    if(!ST.teacher.hdata) ST.teacher.hdata = {};
+    ST.teacher.hdata[p.hid] = p.h;
+    save();
+    document.getElementById('hd-code').value='';
+    curDetail = p.hid;
+    toast(HOUSES.find(x=>x.id===p.hid).name+' 하우스 제'+p.h.year+'년 자료 등록!');
+    renderHouseDetail(); renderOpenPreview();
+  }catch(e){ toast('하우스코드가 올바르지 않습니다. 전체가 복사됐는지 확인하세요.'); }
+}
+let curDetail = null;
+function renderHouseDetail(){
+  const hd = ST.teacher.hdata || {};
+  const sel = document.getElementById('hdetsel'); sel.innerHTML='';
+  HOUSES.forEach(x=>{
+    const has = hd[x.id];
+    const b = document.createElement('button');
+    b.innerHTML = x.icon+' '+x.name+'<small>'+(has ? '제'+has.year+'년 자료' : '미제출')+'</small>';
+    if(curDetail===x.id) b.classList.add('on');
+    if(!has) b.style.opacity=.45;
+    b.onclick = ()=>{ curDetail=x.id; renderHouseDetail(); };
+    sel.appendChild(b);
+  });
+  const box = document.getElementById('hdetail');
+  const h = curDetail ? hd[curDetail] : null;
+  if(!h){ box.innerHTML = '<div class="card"><div class="empty">하우스를 선택하거나 하우스코드를 등록하세요</div></div>'; return; }
+  const house = HOUSES.find(x=>x.id===curDetail);
+  let sv = 0;
+  const rows = Object.keys(h.holdings).map(sid=>{
+    const c = DATA.companies.find(c=>c.id===sid);
+    const pos = h.holdings[sid];
+    const pr = priceAt(c, h.year);
+    const val = pos.q*pr; sv += val;
+    return {c, pos, pr, val, ret:(pr/pos.a-1)*100, pl:val-pos.a*pos.q};
+  });
+  const tot = h.cash + sv;
+  const ret = (tot/START_CASH-1)*100, pnl = tot-START_CASH;
+  let html = '<div class="card">';
+  html += '<h2>'+house.icon+' '+house.name+' 하우스 — 제'+h.year+'년</h2>';
+  html += '<div class="pnlbox '+(pnl>0?'pos':pnl<0?'neg':'flat')+'"><div class="pl1">총자산 '+fmt(tot)+'미소 · 현금 '+fmt(h.cash)+'</div>'
+    +'<div class="pl2">'+(pnl>0?'▲ +':pnl<0?'▼ ':'')+fmt(pnl)+' 미소</div>'
+    +'<div class="pl3">수익률 '+(ret>=0?'+':'')+ret.toFixed(2)+'% · 배당·지원금 '+fmt(h.extra||0)+'</div></div>';
+  html += '<div class="tblscroll"><table class="dtbl"><tr><th>종목</th><th>보유</th><th>평단가</th><th>현재가</th><th>평가손익</th><th>수익률</th></tr>';
+  if(rows.length){
+    rows.forEach(r=>{
+      html += '<tr><td class="l">'+r.c.name+'</td><td>'+r.pos.q+'주</td><td>'+fmt(r.pos.a)+'</td><td>'+fmt(r.pr)+'</td>'
+        +'<td class="'+(r.pl>=0?'pos':'neg')+'">'+(r.pl>=0?'+':'')+fmt(r.pl)+'</td>'
+        +'<td class="'+(r.ret>=0?'pos':'neg')+'">'+(r.ret>=0?'+':'')+r.ret.toFixed(1)+'%</td></tr>';
+    });
+  }else html += '<tr><td colspan="6" style="text-align:center;color:var(--soft)">보유 없음 (전액 현금)</td></tr>';
+  html += '</table></div></div>';
+  // 📅 다음 해 미리보기 (교사 전용 스포일러)
+  const pv = previewNext(h);
+  if(pv){
+    const delta = pv.tot - tot;
+    html += '<div class="card" style="background:#1A2333;color:#fff">'
+      +'<h2 style="color:#fff">📅 제'+(h.year+1)+'년 개장 미리보기 <span style="font-size:10px;font-weight:400;opacity:.7">교사 전용 — 학생은 연도 코드 입력 후 확인</span></h2>';
+    Object.keys(h.holdings).forEach(sid=>{
+      const c = DATA.companies.find(c=>c.id===sid);
+      const pos = h.holdings[sid];
+      const p0 = priceAt(c, h.year), p1 = priceAt(c, h.year+1);
+      const chg = p0>0 ? (p1/p0-1)*100 : 0;
+      html += '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.15);font-size:12px">'
+        +'<span>'+c.name+' '+pos.q+'주</span>'
+        +'<span style="font-family:var(--mono)">'+(p1>0 ? fmt(p0)+' → '+fmt(p1)+' ('+(chg>=0?'+':'')+chg.toFixed(1)+'%)' : '💥 상장폐지 (0원)')+'</span></div>';
+    });
+    html += '<div style="display:flex;justify-content:space-between;padding-top:9px;font-size:13px;font-weight:700">'
+      +'<span>개장 총자산 (배당 '+fmt(pv.div)+' + 지원금 '+fmt(GRANT)+' 포함)</span>'
+      +'<span style="font-family:var(--mono);font-size:15px">'+fmt(pv.tot)+'미소 <span style="opacity:.85">('+(pv.tot-tot>=0?'▲+':'▼')+fmt(pv.tot-tot)+')</span></span></div></div>';
+  }
+  // 거래 이력 + 근거
+  html += '<div class="card"><h2>거래 이력 · 근거 (최신순)</h2><div class="loglist">';
+  if(h.trades.length){
+    [...h.trades].reverse().forEach(t=>{
+      const c = DATA.companies.find(c=>c.id===t.sid);
+      html += '<div class="logitem"><div class="lh"><span>제'+t.y+'년</span><span>'+t.by+'</span></div>'
+        +'<div class="lb"><b class="'+t.type+'">'+(t.type==='buy'?'매수':'매도')+'</b> '+c.name+' '+t.q+'주 @ '+fmt(t.p)+'미소<br>'
+        +'<span style="color:var(--gold)">원칙'+(t.pi+1)+'.</span> '+PRINCIPLES[curDetail][t.pi]+'<br>“'+t.reason+'”</div></div>';
+    });
+  }else html += '<div class="empty">거래 없음 — 그것도 하나의 결정입니다</div>';
+  html += '</div></div>';
+  // 시스템 로그 (배당·지원금·정보구매·상폐)
+  if((h.log||[]).length){
+    html += '<div class="card"><h2>배당 · 정보구매 · 이벤트</h2><div class="loglist">';
+    [...h.log].reverse().forEach(l=>{ html += '<div class="logitem"><div class="lh"><span>제'+l.y+'년</span></div><div class="lb">'+l.t+'</div></div>'; });
+    html += '</div></div>';
+  }
+  box.innerHTML = html;
+}
+
+// ══════ 교사 콘솔 ══════
+function tTab(n, btn){
+  document.querySelectorAll('.ttabs button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.tview').forEach((v,i)=>v.classList.toggle('on', i===n));
+  if(n===2) renderHouseDetail();
+}
+function renderTeacher(){
+  const yc = document.getElementById('yearcodes'); yc.innerHTML='';
+  for(let y=2;y<=10;y++){
+    const d = document.createElement('div'); d.className='coderow';
+    d.innerHTML = '<span class="yl">제'+y+'년</span><span class="cd hid" id="yc'+y+'">'+yearCode(y)+'</span>';
+    const b = document.createElement('button');
+    b.textContent = '보기';
+    b.onclick = ()=>{
+      const el = document.getElementById('yc'+y);
+      el.classList.toggle('hid');
+      b.textContent = el.classList.contains('hid') ? '보기' : '숨기기';
+    };
+    d.appendChild(b);
+    yc.appendChild(d);
+  }
+  renderRanking();
+  renderHouseDetail();
+  renderOpenPreview();
+  renderFinalGen();
+}
+function renderFinalGen(){
+  const box = document.getElementById('finalgen');
+  if(!box) return;
+  const hd = ST.teacher.hdata || {};
+  const ready = Object.keys(hd).filter(hid=>hd[hid].year>=10);
+  if(ready.length===0){ box.style.display='none'; return; }
+  box.style.display='block';
+  const names = ready.map(hid=>HOUSES.find(x=>x.id===hid).name).join(', ');
+  let html = '<h2>🎊 최종 결과 공개 (파이널 코드)</h2>'
+    +'<p class="setnote">제10년 하우스코드를 🏠 하우스 탭에 등록한 뒤, 아래 <b>파이널 코드</b>를 복사해 학생들에게 전달하세요(게시판·채팅). 학생이 홈에서 입력하면 전체 순위·시상식·하우스 비교 화면이 열립니다.</p>'
+    +'<p class="setnote">제10년 자료 등록: <b>'+ready.length+'/4 하우스</b> ('+names+')'+(ready.length<4?' <span style="color:var(--up)">— 나머지도 등록하면 더 완전한 시상식</span>':' — 전 하우스 완료!')+'</p>'
+    +'<button class="setbtn full" onclick="copyFinalCode()">📤 파이널 코드 복사하기</button>';
+  box.innerHTML = html;
+}
+function renderOpenPreview(){
+  const box = document.getElementById('openpreview');
+  if(!box) return;
+  const hd = ST.teacher.hdata || {};
+  const rows = [];
+  for(const hid in hd){
+    const h = hd[hid];
+    const fromY = h.year;
+    if(fromY >= 10){ rows.push({hid, final:true, h}); continue; }
+    const toY = fromY + 1;
+    let oldSV=0, newSV=0, divPay=0, delistLoss=0;
+    const stocks = [];
+    for(const sid in h.holdings){
+      const c = DATA.companies.find(c=>c.id===sid);
+      const q = h.holdings[sid].q;
+      const p0 = priceAt(c, fromY), p1 = priceAt(c, toY);
+      oldSV += q*p0; newSV += q*p1;
+      if(c.div>0 && p0>0) divPay += Math.round(q*p0*c.div/100);
+      if(p0>0 && p1<=0) delistLoss += q*p0;
+      stocks.push({name:c.name, q, p0, p1, dv:q*(p1-p0), dead:(p0>0&&p1<=0)});
+    }
+    const oldTot = h.cash + oldSV;
+    const newTot = h.cash + newSV + divPay + GRANT;
+    rows.push({hid, fromY, toY, oldTot, newTot, delta:newTot-oldTot, mkt:newSV-oldSV, divPay, delistLoss, stocks});
+  }
+  if(!rows.length){ box.innerHTML = '<div class="empty">🏠 하우스 탭에서 하우스코드를 먼저 등록하세요</div>'; return; }
+  rows.sort((a,b)=> (b.newTot||0)-(a.newTot||0));
+  let html = '';
+  rows.forEach(r=>{
+    const house = HOUSES.find(x=>x.id===r.hid);
+    if(r.final){
+      html += '<div class="rankrow"><div class="rh"><span class="hn">'+house.icon+' '+house.name+'</span><span class="yy">제10년 — 최종 결산 완료</span></div></div>';
+      return;
+    }
+    const up = r.delta>=0;
+    html += '<div class="rankrow">'
+      +'<div class="rh"><span class="hn">'+house.icon+' '+house.name+'</span><span class="yy">제'+r.fromY+'년 → 제'+r.toY+'년</span>'
+      +'<span class="tot">'+fmt(r.newTot)+'미소</span></div>'
+      +'<div class="pnlbox '+(up?'pos':'neg')+'" style="margin:8px 0 6px;padding:9px 10px">'
+      +'<div class="pl2" style="font-size:22px">'+(up?'▲ +':'▼ ')+fmt(r.delta)+' 미소</div>'
+      +'<div class="pl3" style="font-size:12px">주가 변동 '+(r.mkt>=0?'+':'')+fmt(r.mkt)+' · 배당 +'+fmt(r.divPay)+' · 지원금 +'+fmt(GRANT)+'</div></div>';
+    if(r.delistLoss>0) html += '<div style="font-size:12px;font-weight:700;color:var(--up);margin-bottom:5px">💥 상장폐지 피해: 우주로켓 보유분 -'+fmt(r.delistLoss)+'미소 (전액 증발)</div>';
+    if(r.stocks.length){
+      html += '<div class="rankdetail" style="margin-top:2px">';
+      r.stocks.forEach(s=>{
+        const pc = s.p0>0 ? ((s.p1-s.p0)/s.p0*100) : 0;
+        html += '<div class="dr"><span>'+s.name+' '+s.q+'주'+(s.dead?' 💥':'')+'</span><span class="'+(s.dv>=0?'pos':'neg')+'">'
+          +(s.dead?'상장폐지 (-100%)':(s.dv>=0?'+':'')+fmt(s.dv)+' ('+(pc>=0?'+':'')+pc.toFixed(1)+'%)')+'</span></div>';
+      });
+      html += '</div>';
+    } else html += '<div class="empty" style="padding:4px 0">보유 없음 — 전액 현금 (지원금만 반영)</div>';
+    html += '</div>';
+  });
+  box.innerHTML = html;
+}
+function addCode(){
+  const raw = document.getElementById('db-code').value.trim();
+  if(!raw) return;
+  const p = parseCode(raw);
+  if(!p){ toast('코드가 올바르지 않습니다. 8자를 다시 확인하세요.'); return; }
+  ST.teacher.codes[HOUSES[p.hi].id] = {year:p.year, tot:p.tot};
+  save();
+  document.getElementById('db-code').value='';
+  toast(HOUSES[p.hi].name+' 하우스 제'+p.year+'년 결산 등록!');
+  renderRanking();
+}
+function clearCodes(){
+  confirmAsk('순위표를 비울까요?', '입력된 결산코드가 모두 삭제됩니다.', ()=>{
+    ST.teacher.codes = {}; save(); renderRanking();
+  });
+}
+function houseTotals(h){
+  let sv = 0;
+  for(const sid in h.holdings){
+    const c = DATA.companies.find(c=>c.id===sid);
+    sv += h.holdings[sid].q * priceAt(c, h.year);
+  }
+  return h.cash + sv;
+}
+function previewNext(h){
+  const N = h.year;
+  if(N >= 10) return null;
+  let div = 0, sv = 0;
+  for(const sid in h.holdings){
+    const c = DATA.companies.find(c=>c.id===sid);
+    const q = h.holdings[sid].q;
+    const p = priceAt(c, N);
+    if(c.div>0 && p>0) div += Math.round(q * p * c.div/100);
+    sv += q * priceAt(c, N+1);           // 상장폐지면 0으로 계산됨
+  }
+  return {tot: h.cash + div + GRANT + sv, div};
+}
+function renderRanking(){
+  const box = document.getElementById('ranking'); box.innerHTML='';
+  const rows = [], seen = {};
+  const hd = ST.teacher.hdata || {};
+  for(const hid in hd){
+    const h = hd[hid];
+    const cur = houseTotals(h);
+    const pv = previewNext(h);
+    rows.push({hid, year:h.year, tot:cur, next:pv?pv.tot:null, full:true});
+    seen[hid] = true;
+  }
+  for(const hid in ST.teacher.codes){
+    if(seen[hid]) continue;
+    const c = ST.teacher.codes[hid];
+    if(!c || typeof c.tot !== 'number') continue;
+    rows.push({hid, year:c.year, tot:c.tot, next:null, full:false});
+  }
+  if(!rows.length){ box.innerHTML = '<div class="card"><div class="empty">아직 등록된 결산이 없습니다 — 8자 결산코드(빠른 순위) 또는 하우스코드(내년 결과 미리보기)를 등록하세요</div></div>'; return; }
+  rows.sort((a,b)=>(b.next!=null?b.next:b.tot)-(a.next!=null?a.next:a.tot));
+  const medal = ['🥇','🥈','🥉','4위'];
+  rows.forEach((r,i)=>{
+    const hdd = HOUSES.find(x=>x.id===r.hid);
+    const headline = r.next!=null ? r.next : r.tot;
+    const ret = (headline/START_CASH-1)*100;
+    const d = document.createElement('div'); d.className='rankrow';
+    let sub;
+    if(r.next!=null){
+      const delta = r.next - r.tot;
+      sub = '<span>제'+r.year+'년 마감 <b>'+fmt(r.tot)+'</b></span>'
+        +'<span>→ 📅 제'+(r.year+1)+'년 개장 <b class="'+(delta>=0?'pos':'neg')+'">'+(delta>=0?'▲+':'▼')+fmt(delta)+'</b></span>'
+        +'<span>수익률 <b class="'+(ret>=0?'pos':'neg')+'">'+(ret>=0?'+':'')+ret.toFixed(2)+'%</b></span>';
+    }else{
+      sub = '<span>제'+r.year+'년 마감 기준</span><span style="color:var(--soft)">하우스코드 등록 시 내년 개장 결과 미리보기</span>';
+    }
+    d.innerHTML = '<div class="rh"><span class="rk">'+(medal[i]||(i+1)+'위')+'</span><span class="hn">'+hdd.icon+' '+hdd.name+'</span><span class="yy">'+(r.next!=null?'제'+(r.year+1)+'년 개장':'제'+r.year+'년')+'</span><span class="tot">'+fmt(headline)+'미소</span></div>'
+      +'<div class="sub">'+sub+'</div>';
+    box.appendChild(d);
+  });
+  box.innerHTML += '<p class="setnote" style="padding:0 4px">📅 <b>내년 개장</b> = 배당·연구지원금 포함, 다음 해 가격으로 재평가한 결과. 수업 끝에 이 순위를 교실에 공지하면, 아이들은 다음 시간에 연도 코드를 입력하며 그 결과를 직접 확인하게 됩니다. 근거 열람은 🏠 하우스 탭에서.</p>';
+}
+
+// ══════ 파이널 코드 (교사 → 학생, 4개 하우스 최종 결과 묶음) ══════
+function copyFinalCode(){
+  const hd = ST.teacher.hdata || {};
+  const houses = [];
+  for(const hid in hd){
+    const h = hd[hid];
+    if(h.year<10) continue;
+    let sv = 0; const holdings = {};
+    for(const sid in h.holdings){
+      const c = DATA.companies.find(c=>c.id===sid);
+      const pos = h.holdings[sid];
+      sv += pos.q * priceAt(c, 10);
+      holdings[sid] = {q:pos.q, a:Math.round(pos.a)};
+    }
+    houses.push({hid, cash:h.cash, holdings, tot:h.cash+sv});
+  }
+  if(!houses.length){ toast('제10년 하우스코드를 먼저 등록하세요'); return; }
+  const payload = {fv:1, houses};
+  const code = 'FINAL:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  const ta = document.createElement('textarea');
+  ta.value = code; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('파이널 코드 복사 완료! 학생들에게 전달하세요.'); }
+  catch(e){ prompt('아래 코드를 복사하세요', code); }
+  document.body.removeChild(ta);
+}
+function parseFinal(raw){
+  try{
+    const s = raw.trim().replace(/^FINAL:/,'');
+    const p = JSON.parse(decodeURIComponent(escape(atob(s))));
+    if(!p || p.fv!==1 || !Array.isArray(p.houses) || !p.houses.length) return null;
+    for(const h of p.houses){ if(!HOUSES.find(x=>x.id===h.hid) || typeof h.tot!=='number') return null; }
+    return p;
+  }catch(e){ return null; }
+}
+
+// ══════ 부팅 ══════
+// ══════ 자동저장 안전망 ══════
+// 코드 복사를 깜빡해도 상태가 날아가지 않도록, 여러 시점에 조용히 저장.
+(function autosaveNet(){
+  function safe(){ try{ if(LGKEY){ save(true); if(SES) saveSes(); } }catch(e){} }
+  // 탭을 숨기거나(다른 앱 전환) 페이지를 떠날 때
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) safe(); });
+  window.addEventListener('pagehide', safe);
+  window.addEventListener('beforeunload', safe);
+  // 20초마다 주기적 저장 (활동 중 안전망)
+  setInterval(safe, 20000);
+})();
+
+
+// ══════════════════════════════════════════════════════
+//  내 단말 (열람 전용) — 서버 없이 1인 1대 열람
+//  · 거래 불가. 공개 자료 열람 + 개인 침묵 커밋만.
+//  · 연차 게이트는 기존 yearCode()를 재사용 (교사가 코드 두 벌 판서할 필요 없음)
+// ══════════════════════════════════════════════════════
+function pEsc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+var PV = null;          // {hid, role, unlocked, commits:[], news:[]}
+var pTabCur = 'list';
+var pSetup = {hid:null, role:null};
+
+function pKey(){ return 'misosec.personal.' + LGKEY; }
+function pSave(){ try{ localStorage.setItem(pKey(), JSON.stringify(PV)); }catch(e){} }
+function pLoad(){
+  try{ var r = localStorage.getItem(pKey()); if(r){ PV = JSON.parse(r); return true; } }catch(e){}
+  return false;
+}
+
+function startPersonal(){
+  if(pLoad() && PV && PV.hid){ enterPersonal(); return; }
+  pSetup = {hid:null, role:null};
+  renderPSetup();
+  goScr('p-setup');
+}
+
+function renderPSetup(){
+  var hw = document.getElementById('p-houses');
+  hw.innerHTML = HOUSES.map(function(h){
+    return '<button class="'+(pSetup.hid===h.id?'sel':'')+'" onclick="pPick(\'hid\',\''+h.id+'\')">'+h.icon+' '+h.name+'</button>';
+  }).join('');
+  var rw = document.getElementById('p-roles');
+  rw.innerHTML = ROLES.map(function(r){
+    return '<button class="'+(pSetup.role===r.id?'sel':'')+'" onclick="pPick(\'role\',\''+r.id+'\')">'+r.icon+' '+r.name+'</button>';
+  }).join('');
+}
+function pPick(k,v){ pSetup[k]=v; renderPSetup(); }
+
+function savePersonal(){
+  if(!pSetup.hid){ toast('하우스를 골라주세요'); return; }
+  if(!pSetup.role){ toast('내 역할을 골라주세요'); return; }
+  PV = { hid: pSetup.hid, role: pSetup.role, unlocked: 1, commits: [], news: [] };
+  pSave(); enterPersonal();
+}
+
+function enterPersonal(){
+  document.querySelectorAll('.scr').forEach(function(x){ x.classList.remove('on'); });
+  document.getElementById('main').style.display='none';
+  document.getElementById('p-main').classList.add('on');
+  var h = HOUSES.find(function(x){return x.id===PV.hid;});
+  var r = ROLES.find(function(x){return x.id===PV.role;});
+  document.getElementById('pb-house').textContent = (h? h.icon+' '+h.name : '—');
+  document.getElementById('pb-role').textContent = (r? r.name : '—');
+  document.getElementById('pb-year').textContent = '제'+PV.unlocked+'년';
+  pTab(pTabCur);
+}
+
+// ── 연차 해제: 기존 yearCode() 재사용, 누적·비가역 ──
+function tryUnlockYear(){
+  var v = (document.getElementById('p-code').value||'').trim();
+  var msg = document.getElementById('p-code-msg');
+  if(v.length !== 4){ msg.textContent = '4자리를 입력해 주세요'; return; }
+  var found = 0;
+  for(var y=2; y<=10; y++){ if(yearCode(y) === v){ found = y; break; } }
+  if(!found){
+    msg.textContent = '다시 확인해 볼까요?';
+    var box = document.querySelector('#m-punlock .mbox');
+    box.style.transition='transform .07s'; var n=0;
+    var iv = setInterval(function(){ box.style.transform = 'translateX('+(n%2?6:-6)+'px)'; n++; if(n>5){ clearInterval(iv); box.style.transform=''; } }, 60);
+    return;
+  }
+  if(found <= PV.unlocked){ msg.textContent = '이미 열려 있는 연차예요 (제'+found+'년)'; return; }
+  PV.unlocked = found; pSave();
+  msg.textContent = '';
+  document.getElementById('p-code').value = '';
+  closeModal('m-punlock');
+  document.getElementById('pb-year').textContent = '제'+PV.unlocked+'년';
+  toast('제'+found+'년까지 열렸어요! 지난 연차도 계속 볼 수 있어요');
+  pTab(pTabCur);
+}
+
+function askResetPersonal(){
+  closeModal('m-punlock');
+  confirmAsk('이 태블릿을 초기화할까요?', '내가 적은 생각과 열린 연차가 모두 지워집니다. 다음 반이 쓰기 전에 사용하세요.', function(){
+    try{ localStorage.removeItem(pKey()); }catch(e){}
+    PV = null; goScr('landing'); toast('초기화했습니다');
+  });
+}
+
+function pTab(t){
+  pTabCur = t;
+  ['list','commit','card'].forEach(function(x){
+    var el = document.getElementById('ptab-'+x);
+    if(el) el.classList.toggle('on', x===t);
+  });
+  if(t==='list') renderPList();
+  if(t==='commit') renderPCommit();
+  if(t==='card') renderPCard();
+}
+
+// ── 회사 목록 (거래 버튼 없음) ──
+function renderPList(){
+  var y = PV.unlocked;
+  var html = '<div class="pnews" style="margin-bottom:10px"><b>제'+y+'년</b> · '+DATA.macro[y-1]+'</div>';
+  DATA.companies.forEach(function(c){
+    var dead = isDeadAt(c, y);
+    var p = priceAt(c, y);
+    var rev = c.rev[y-1], op = c.op[y-1], debt = c.debt[y-1];
+    html += '<div class="pcard'+(dead?' plock':'')+'" onclick="pDetail(\''+c.id+'\')">'
+      + '<div class="pn">'+c.name+(dead?' <span style="color:var(--dn);font-size:11px">상장폐지</span>':'')+'</div>'
+      + '<div class="ps">'+c.sector+'</div>'
+      + '<div class="pm">'
+      +   '<span>주가 <b>'+(dead?'0':fmt(p))+'</b></span>'
+      +   (rev!=null?'<span>매출 <b>'+fmt(rev)+'</b></span>':'')
+      +   (op!=null?'<span>영업이익 <b style="color:'+(op<0?'var(--dn)':'var(--up)')+'">'+fmt(op)+'</b></span>':'')
+      +   (debt!=null?'<span>부채 <b>'+debt+'%</b></span>':'')
+      + '</div></div>';
+  });
+  document.getElementById('p-body').innerHTML = html;
+}
+
+// ── 회사 상세: 해제된 연차까지만 ──
+var pDetailYear = null;
+function pDetail(cid){
+  var c = DATA.companies.find(function(x){return x.id===cid;});
+  pDetailYear = PV.unlocked;
+  renderPDetail(c);
+  document.querySelectorAll('.scr').forEach(function(x){ x.classList.remove('on'); });
+  document.getElementById('p-detail').classList.add('on');
+}
+function pSetYear(cid, y){
+  if(y > PV.unlocked) return;
+  pDetailYear = y;
+  renderPDetail(DATA.companies.find(function(x){return x.id===cid;}));
+}
+function renderPDetail(c){
+  var maxY = PV.unlocked, y = pDetailYear||maxY;
+  var dead = isDeadAt(c, y);
+  var h = '<div style="padding:0 4px 76px">';
+  h += '<div style="font-size:20px;font-weight:900;margin-bottom:2px">'+c.name+'</div>';
+  h += '<div style="font-size:12px;color:var(--sub);margin-bottom:8px">'+c.sector+'</div>';
+  h += '<div class="pnews" style="font-size:12.5px">'+c.intro+'</div>';
+
+  // 연차 선택 — 잠긴 연차는 자물쇠
+  h += '<div class="pyearsel">';
+  for(var i=1;i<=10;i++){
+    var lk = i > maxY;
+    h += '<button class="'+(i===y?'on':'')+(lk?' lk':'')+'" '+(lk?'':'onclick="pSetYear(\''+c.id+'\','+i+')"')+'>'+(lk?'🔒':'')+i+'년</button>';
+  }
+  h += '</div>';
+
+  // 주가 차트 — 해제된 구간까지만 렌더
+  h += pChart(c, maxY);
+
+  // 재무 (연차별 비교 가능)
+  h += '<table class="pfin"><tr><th>항목</th>';
+  for(var i=Math.max(1,y-2); i<=y; i++) h += '<th>'+i+'년</th>';
+  h += '</tr>';
+  var rows = [['매출','rev'],['영업이익','op'],['순이익','ni'],['부채비율','debt']];
+  rows.forEach(function(r){
+    h += '<tr><td>'+r[0]+'</td>';
+    for(var i=Math.max(1,y-2); i<=y; i++){
+      var v = c[r[1]][i-1];
+      var txt = (v==null)?'—':(r[1]==='debt'? v+'%' : fmt(v));
+      var col = (v!=null && v<0)?' style="color:var(--dn)"':'';
+      h += '<td'+col+'>'+txt+'</td>';
+    }
+    h += '</tr>';
+  });
+  h += '<tr><td>주가</td>';
+  for(var i=Math.max(1,y-2); i<=y; i++) h += '<td>'+(isDeadAt(c,i)?'0':fmt(priceAt(c,i)))+'</td>';
+  h += '</tr></table>';
+
+  // 뉴스 (제목) — 해제 연차까지
+  h += '<div style="font-size:13px;font-weight:800;margin:14px 0 4px">📰 그동안의 소식</div>';
+  for(var i=1;i<=y;i++){
+    if(c.news[i-1]) h += '<div class="pnews" style="font-size:12.5px"><span style="font-family:var(--mono);font-size:11px;color:var(--sub)">'+i+'년 </span>'+c.news[i-1]+'</div>';
+  }
+  h += '<div style="font-size:11.5px;color:var(--sub);margin-top:10px;line-height:1.6">🔒 <b>소문·리포트</b>는 하우스 단말에서 구입해요. 뉴스 담당이 하우스원들을 설득해 보세요.</div>';
+  h += '</div>';
+  document.getElementById('p-detail-body').innerHTML = h;
+}
+
+// 미니 차트 — 미래 구간은 아예 그리지 않음
+function pChart(c, maxY){
+  var W=320,H=90,pad=4;
+  var end = Math.min(maxY*12, c.prices.length-1);
+  var arr = c.prices.slice(0, end+1).filter(function(v,i){ return i%3===0; });
+  if(arr.length<2) return '';
+  var live = arr.filter(function(v){return v>0;});
+  var mx = Math.max.apply(null, live), mn = Math.min.apply(null, live);
+  if(mx===mn){ mx=mx*1.1; mn=mn*0.9; }
+  var d='', started=false;
+  arr.forEach(function(v,i){
+    if(v<=0) return;
+    var x = pad + (W-pad*2)*i/(arr.length-1);
+    var yy = pad + (H-pad*2)*(1-(v-mn)/(mx-mn));
+    d += (started?' L ':'M ')+x.toFixed(1)+','+yy.toFixed(1); started=true;
+  });
+  var up = arr[arr.length-1] >= arr[0];
+  return '<svg class="pmini" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'
+    + '<path d="'+d+'" fill="none" stroke="'+(up?'#2E7D57':'#C0392B')+'" stroke-width="2"/></svg>'
+    + '<div style="font-size:11px;color:var(--sub);text-align:right;margin-top:-4px">제1년 → 제'+maxY+'년</div>';
+}
+
+// ── 개인 침묵 커밋 ──
+function renderPCommit(){
+  var y = PV.unlocked;
+  var ex = PV.commits.find(function(x){return x.year===y;}) || {year:y, sid:'', decision:'', reason:'', badges:[]};
+  var opts = DATA.companies.map(function(c){
+    return '<option value="'+c.id+'"'+(ex.sid===c.id?' selected':'')+'>'+c.name+'</option>';
+  }).join('');
+  var b = ex.badges||[];
+  var h = '<div class="pcommit">'
+    + '<div style="font-size:14px;font-weight:800">✍️ 제'+y+'년 — 내 생각 (혼자 적기)</div>'
+    + '<div style="font-size:11.5px;color:var(--sub);margin-top:3px">다른 사람 것은 보이지 않아요. 브리핑 때 이 화면을 보며 말하면 됩니다.</div>'
+    + '<label>내가 눈여겨본 회사</label>'
+    + '<select id="pc-sid"><option value="">— 고르기 —</option>'+opts+'</select>'
+    + '<label>내 판단</label>'
+    + '<select id="pc-dec">'
+    +   '<option value=""'+(!ex.decision?' selected':'')+'>— 고르기 —</option>'
+    +   '<option'+(ex.decision==='좋아 보인다'?' selected':'')+'>좋아 보인다</option>'
+    +   '<option'+(ex.decision==='위험해 보인다'?' selected':'')+'>위험해 보인다</option>'
+    +   '<option'+(ex.decision==='잘 모르겠다'?' selected':'')+'>잘 모르겠다</option>'
+    + '</select>'
+    + '<label>그렇게 생각한 근거</label>'
+    + '<textarea id="pc-reason" placeholder="예) 매출이 3년째 늘고 있어서 / 부채비율이 350%라 위험해 보여서">'+(ex.reason||'')+'</textarea>'
+    + '<label>내 근거에 들어있는 것 (스스로 체크)</label>'
+    + '<div class="pbadges">'
+    +   '<button id="pb-num" class="'+(b.indexOf('num')>=0?'on':'')+'" onclick="pToggleBadge(\'num\')"><span class="bi">🔢</span>숫자·사실</button>'
+    +   '<button id="pb-link" class="'+(b.indexOf('link')>=0?'on':'')+'" onclick="pToggleBadge(\'link\')"><span class="bi">🔗</span>연결</button>'
+    +   '<button id="pb-doubt" class="'+(b.indexOf('doubt')>=0?'on':'')+'" onclick="pToggleBadge(\'doubt\')"><span class="bi">🔍</span>의심</button>'
+    + '</div>'
+    + '<button class="bigbtn" style="margin-top:14px" onclick="savePCommit()">저장하기</button>'
+    + '</div>';
+  document.getElementById('p-body').innerHTML = h;
+  pTmpBadges = b.slice();
+}
+var pTmpBadges = [];
+function pToggleBadge(k){
+  var i = pTmpBadges.indexOf(k);
+  if(i>=0) pTmpBadges.splice(i,1); else pTmpBadges.push(k);
+  var map = {num:'pb-num', link:'pb-link', doubt:'pb-doubt'};
+  document.getElementById(map[k]).classList.toggle('on', pTmpBadges.indexOf(k)>=0);
+}
+function savePCommit(){
+  var y = PV.unlocked;
+  var sid = document.getElementById('pc-sid').value;
+  var dec = document.getElementById('pc-dec').value;
+  var rsn = (document.getElementById('pc-reason').value||'').trim();
+  if(!sid){ toast('회사를 골라주세요'); return; }
+  if(!dec){ toast('내 판단을 골라주세요'); return; }
+  if(rsn.length < 2){ toast('근거를 한 줄이라도 적어주세요'); return; }
+  var i = PV.commits.findIndex(function(x){return x.year===y;});
+  var rec = {year:y, sid:sid, decision:dec, reason:rsn, badges:pTmpBadges.slice()};
+  if(i>=0) PV.commits[i] = rec; else PV.commits.push(rec);
+  pSave();
+  toast('저장했어요! 브리핑 때 이 화면을 보며 말해요');
+}
+
+// ── 오늘의 근거 카드 ──
+function renderPCard(){
+  var h = HOUSES.find(function(x){return x.id===PV.hid;});
+  var r = ROLES.find(function(x){return x.id===PV.role;});
+  var out = '<div class="pcardview"><h3>🏅 나의 근거 카드</h3>'
+    + '<div class="cv-sub">'+(h?h.name:'')+' · '+(r?r.name:'')+' · 제'+PV.unlocked+'년까지</div>';
+  if(!PV.commits.length){
+    out += '<div class="cv-item"><div class="cv-r">아직 적은 생각이 없어요. ✍️ 내 생각 탭에서 적어보세요.</div></div>';
+  } else {
+    PV.commits.slice().sort(function(a,b){return a.year-b.year;}).forEach(function(c){
+      var comp = DATA.companies.find(function(x){return x.id===c.sid;});
+      var bi = (c.badges||[]).map(function(b){ return b==='num'?'🔢':b==='link'?'🔗':'🔍'; }).join(' ');
+      out += '<div class="cv-item">'
+        + '<div class="cv-y">제'+c.year+'년 · '+(comp?comp.name:'')+'</div>'
+        + '<div class="cv-d">'+c.decision+'</div>'
+        + '<div class="cv-r">'+pEsc(c.reason)+'</div>'
+        + (bi? '<div class="cv-b">'+bi+'</div>' : '')
+        + '</div>';
+    });
+  }
+  out += '</div>';
+  var cnt = {num:0, link:0, doubt:0};
+  PV.commits.forEach(function(c){ (c.badges||[]).forEach(function(b){ cnt[b]=(cnt[b]||0)+1; }); });
+  out += '<div class="pcommit" style="text-align:center">'
+    + '<div style="font-size:12px;color:var(--sub);margin-bottom:6px">모은 뱃지</div>'
+    + '<div style="font-size:19px;letter-spacing:5px">🔢'+cnt.num+' 🔗'+cnt.link+' 🔍'+cnt.doubt+'</div>'
+    + '<button class="bigbtn" style="margin-top:12px" onclick="copyPCard()">📋 근거 카드 복사하기</button>'
+    + '<div style="font-size:11px;color:var(--sub);margin-top:6px">선생님께 제출할 때 붙여넣기 하세요</div>'
+    + '</div>';
+  document.getElementById('p-body').innerHTML = out;
+}
+function copyPCard(){
+  var h = HOUSES.find(function(x){return x.id===PV.hid;});
+  var r = ROLES.find(function(x){return x.id===PV.role;});
+  var payload = {v:1, t:'card', lg:LGKEY, hid:PV.hid, role:PV.role, commits:PV.commits};
+  var code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  var txt = '[근거카드] '+(h?h.name:'')+' · '+(r?r.name:'')+'\n' + code;
+  try{
+    navigator.clipboard.writeText(txt).then(function(){ toast('복사했어요! 선생님께 붙여넣기 하세요'); },
+      function(){ pFallbackCopy(txt); });
+  }catch(e){ pFallbackCopy(txt); }
+}
+function pFallbackCopy(txt){
+  var ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('복사했어요!'); }catch(e){ toast('복사가 안 되면 길게 눌러 선택하세요'); }
+  document.body.removeChild(ta);
+}
+
+(async function boot(){
+  try{ LG = localStorage.getItem('miso3-cur'); }catch(e){}
+  if(!LG){ goScr('league'); return; }
+  LGKEY = lgNorm(LG);
+  document.getElementById('lg-input').value = LG;
+  document.getElementById('landing-sub').textContent = '하우스 리그 거래소 · 🏫 ' + LG;
+  await load();
+  loadSes();
+  if(!ST.teacher) ST.teacher = {codes:{}};
+  if(SES && SES.lg && SES.lg !== LGKEY) SES = null;   // 학급이 바뀌면 재로그인
+  if(SES && SES.teacher){ goScr('t-main'); return; }
+  if(SES && SES.hid && ST.houses[SES.hid] && ST.houses[SES.hid].members.find(m=>m.n===SES.name)){
+    enterMain(); return;
+  }
+  // 내 단말(열람 전용)로 설정된 기기는 자동 복귀
+  if(pLoad() && PV && PV.hid){ enterPersonal(); return; }
+  SES = null; goScr('landing');
+})();
+</script>
+</body>
+</html>
